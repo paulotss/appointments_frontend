@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -104,7 +105,7 @@ export function NovoLotePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Nova entrada
         </Typography>
@@ -120,10 +121,7 @@ export function NovoLotePage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando dados do formulario...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando dados do formulario..." />
       ) : null}
 
       {!loadingDados && loggedUserId == null ? (

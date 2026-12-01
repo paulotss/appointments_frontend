@@ -1,5 +1,7 @@
+import type { CreatePatientPackageRequest } from '../types/pacote'
+import type { CreateBenefitSubscriptionRequest } from '../types/cartao'
+import type { PatientPaymentRequest } from '../types/financeiro'
 import type { ListEnvelope } from '../types/listEnvelope'
-import type { PaymentMethod } from '../types/financeiro'
 import {
   mapMoney,
   type CreatePrivateFinancialEntryRequest,
@@ -54,6 +56,9 @@ interface BackendFinancialEntry {
   amount: string | number
   receivedAmount: string | number
   paymentMethod: FinancialEntry['paymentMethod']
+  paymentReference?: string | null
+  receivingAccount?: string | null
+  creditInstallmentCount?: number | null
   paidAt: string | null
   notes: string | null
   clinicalAppointmentId: number | null
@@ -102,6 +107,9 @@ export function mapBackendFinancialEntry(item: BackendFinancialEntry): Financial
     amount: mapMoney(item.amount),
     receivedAmount: mapMoney(item.receivedAmount),
     paymentMethod: item.paymentMethod ?? null,
+    paymentReference: item.paymentReference ?? null,
+    receivingAccount: item.receivingAccount ?? null,
+    creditInstallmentCount: item.creditInstallmentCount ?? null,
     paidAt: item.paidAt,
     notes: item.notes ?? null,
     clinicalAppointmentId: item.clinicalAppointmentId ?? null,
@@ -177,7 +185,7 @@ export async function buscarEntradaFinanceira(id: number): Promise<FinancialEntr
 
 export async function receberParcelaCartao(
   id: number,
-  payload: { paymentMethod: PaymentMethod; paidAt?: string },
+  payload: PatientPaymentRequest,
 ): Promise<FinancialEntry> {
   const response = await apiClient.post<BackendFinancialEntry>(
     `/financial-entries/${id}/receive`,
@@ -191,4 +199,14 @@ export async function criarEntradaParticular(
 ): Promise<FinancialEntry> {
   const response = await apiClient.post<BackendFinancialEntry>('/financial-entries', payload)
   return mapBackendFinancialEntry(response.data)
+}
+
+export async function receberCompraPacote(payload: CreatePatientPackageRequest) {
+  const { data } = await apiClient.post<BackendFinancialEntry>('/financial-entries/package', payload)
+  return mapBackendFinancialEntry(data)
+}
+
+export async function receberAdesaoCartao(payload: CreateBenefitSubscriptionRequest & { payment: PatientPaymentRequest }) {
+  const { data } = await apiClient.post<BackendFinancialEntry>('/financial-entries/subscription', payload)
+  return mapBackendFinancialEntry(data)
 }

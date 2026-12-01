@@ -4,19 +4,18 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   Typography,
 } from '@mui/material'
+import { PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PlanoCartaoForm } from '../components/PlanoCartaoForm'
@@ -122,7 +121,7 @@ export function PlanosCartaoPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Planos do cartão
         </Typography>
@@ -133,13 +132,41 @@ export function PlanosCartaoPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando planos...</Typography>
-        </Stack>
+        <CarregamentoPagina mensagem="Carregando planos..." />
       ) : null}
+      <PainelEmLinha open={editando != null} onClose={savingEdit ? undefined : () => setEditando(null)} titulo="Editar plano">
+        <Stack spacing={1.5}>
+          {editando ? (
+            <Box sx={{ mt: 1 }}>
+              <PlanoCartaoForm
+                procedimentos={procedimentos}
+                loading={savingEdit}
+                submitLabel="Salvar"
+                onCancel={() => setEditando(null)}
+                onSubmit={(values) => void salvarEdicao(values)}
+                defaultValues={{
+                  name: editando.name,
+                  annualPrice: editando.annualPrice,
+                  adhesionFee: editando.adhesionFee,
+                  dependentFee: editando.dependentFee,
+                  isActive: editando.isActive,
+                  benefits: editando.benefits.map((benefit) => ({
+                    title: benefit.title,
+                    description: benefit.description ?? '',
+                    kind: benefit.kind,
+                    quantity: benefit.quantity ?? 1,
+                    discountPercent: benefit.discountPercent ?? 0,
+                    procedureIds: benefit.procedures.map((item) => item.procedureId),
+                  })),
+                }}
+              />
+            </Box>
+          ) : null}
+        </Stack>
+      </PainelEmLinha>
+
       {!loading ? (
-        <Paper>
+        <TableContainer component={Paper}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -177,7 +204,7 @@ export function PlanosCartaoPage() {
                       />
                     </TableCell>
                     <TableCell align="right">
-                      <Button size="small" onClick={() => setEditando(plano)}>
+                      <Button size="small" disabled={savingEdit} onClick={() => setEditando(plano)}>
                         Editar
                       </Button>
                       <Button size="small" color="error" onClick={() => void excluir(plano)}>
@@ -189,40 +216,9 @@ export function PlanosCartaoPage() {
               )}
             </TableBody>
           </Table>
-        </Paper>
+        </TableContainer>
       ) : null}
 
-      <Dialog open={editando != null} onClose={() => setEditando(null)} fullWidth maxWidth="md">
-        <DialogTitle>Editar plano</DialogTitle>
-        <DialogContent>
-          {editando ? (
-            <Box sx={{ mt: 1 }}>
-              <PlanoCartaoForm
-                procedimentos={procedimentos}
-                loading={savingEdit}
-                submitLabel="Salvar"
-                onCancel={() => setEditando(null)}
-                onSubmit={(values) => void salvarEdicao(values)}
-                defaultValues={{
-                  name: editando.name,
-                  annualPrice: editando.annualPrice,
-                  adhesionFee: editando.adhesionFee,
-                  dependentFee: editando.dependentFee,
-                  isActive: editando.isActive,
-                  benefits: editando.benefits.map((benefit) => ({
-                    title: benefit.title,
-                    description: benefit.description ?? '',
-                    kind: benefit.kind,
-                    quantity: benefit.quantity ?? 1,
-                    discountPercent: benefit.discountPercent ?? 0,
-                    procedureIds: benefit.procedures.map((item) => item.procedureId),
-                  })),
-                }}
-              />
-            </Box>
-          ) : null}
-        </DialogContent>
-      </Dialog>
     </Stack>
   )
 }

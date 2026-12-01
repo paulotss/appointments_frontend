@@ -1,3 +1,4 @@
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { ConfirmacaoNovosAgendamentos } from './ConfirmacaoNovosAgendamentos'
 import { ConfirmacaoEnvios } from './ConfirmacaoEnvios'
 import {
@@ -14,6 +15,7 @@ import {
   Typography,
   TextField,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useRef, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import {
@@ -41,9 +43,9 @@ import {
   pendenciaResolvivel,
 } from '../utils/contatoConfirmacao'
 import {
-  VerificarContatoDialog,
+  VerificarContatoPainel,
   type ContextoContato,
-} from './VerificarContatoDialog'
+} from './VerificarContatoPainel'
 import { ConfirmacaoSimulacoes } from './ConfirmacaoSimulacoes'
 
 import { ConfirmacaoRespostas, localInstant } from './ConfirmacaoRespostas'
@@ -152,7 +154,7 @@ export function ConfirmacaoCampanhaPage() {
     return error ? (
       <Alert severity="error">{error}</Alert>
     ) : (
-      <Typography>Carregando campanha.</Typography>
+      <CarregamentoPagina tipo="detalhe" mensagem="Carregando campanha." />
     )
   }
 
@@ -177,7 +179,7 @@ export function ConfirmacaoCampanhaPage() {
             disparo desligado
           </Typography>
         </div>
-        <Button component={RouterLink} to="/confirmacao/campanhas">
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} component={RouterLink} to="/confirmacao/campanhas">
           Voltar
         </Button>
       </Stack>
@@ -420,7 +422,7 @@ export function ConfirmacaoCampanhaPage() {
         </>
       ) : null}
       {contexto ? (
-        <VerificarContatoDialog
+        <VerificarContatoPainel
           key={`${contexto.campaignItemId}:${contexto.recipientRef}:${contexto.informedPhoneRef}`}
           contexto={contexto}
           onClose={() => setContexto(null)}

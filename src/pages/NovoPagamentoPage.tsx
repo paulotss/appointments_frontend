@@ -39,6 +39,7 @@ export function NovoPagamentoPage() {
       description: '',
       amount: undefined,
       dueDate: hojeLocalISO(),
+      competenceDate: hojeLocalISO(),
       invoiceNumber: '',
       notes: '',
     },
@@ -77,6 +78,7 @@ export function NovoPagamentoPage() {
         description: values.description.trim(),
         amount: values.amount,
         dueDate: values.dueDate,
+        competenceDate: values.competenceDate || null,
         ...(invoiceNumber ? { invoiceNumber } : {}),
         ...(notes ? { notes } : {}),
       })
@@ -109,7 +111,7 @@ export function NovoPagamentoPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo pagamento
         </Typography>

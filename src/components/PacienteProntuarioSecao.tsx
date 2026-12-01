@@ -3,11 +3,6 @@ import EditIcon from '@mui/icons-material/Edit'
 import {
   Alert,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   MenuItem,
   Paper,
@@ -15,6 +10,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from './PainelEmLinha'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { listarAgendamentosClinicos } from '../services/clinical-appointments.service'
 import {
@@ -209,10 +206,7 @@ export function PacienteProntuarioSecao({ patientId }: PacienteProntuarioSecaoPr
 
   if (loading) {
     return (
-      <Stack direction="row" alignItems="center" gap={1.5}>
-        <CircularProgress size={20} />
-        <Typography>Carregando prontuário...</Typography>
-      </Stack>
+      <CarregamentoPagina tipo="detalhe" mensagem="Carregando prontuário..." />
     )
   }
 
@@ -339,9 +333,8 @@ export function PacienteProntuarioSecao({ patientId }: PacienteProntuarioSecaoPr
         })}
       </Stack>
 
-      <Dialog open={dialogo != null} onClose={() => !savingEvolucao && setDialogo(null)} fullWidth maxWidth="sm">
-        <DialogTitle>{dialogo && dialogo !== 'nova' ? 'Corrigir evolução' : 'Nova evolução'}</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={dialogo != null} onClose={() => !savingEvolucao && setDialogo(null)} titulo={dialogo && dialogo !== 'nova' ? 'Corrigir evolução' : 'Nova evolução'}>
+        <Stack spacing={1.5}>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
               label="Data e hora"
@@ -405,16 +398,16 @@ export function PacienteProntuarioSecao({ patientId }: PacienteProntuarioSecaoPr
               helperText="Conduta, exames, orientações e retorno"
             />
           </Stack>
-        </DialogContent>
-        <DialogActions>
+        </Stack>
+        <AcoesPainel>
           <Button onClick={() => setDialogo(null)} disabled={savingEvolucao}>
             Cancelar
           </Button>
           <Button variant="contained" onClick={() => void salvarEvolucao()} disabled={savingEvolucao}>
             {savingEvolucao ? 'Salvando...' : 'Salvar'}
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
     </Stack>
   )
 }

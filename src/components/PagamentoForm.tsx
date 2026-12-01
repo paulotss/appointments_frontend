@@ -66,7 +66,7 @@ export function PagamentoForm({
   const totalArquivos = documentosExistentes.length + arquivosNovos.length
 
   return (
-    <Stack spacing={2} sx={{ maxWidth: 540 }}>
+    <Stack spacing={2}>
       <Controller
         name="supplierId"
         control={control}
@@ -125,6 +125,19 @@ export function PagamentoForm({
             inputRef={field.ref}
             error={Boolean(errors.amount)}
             helperText={errors.amount?.message}
+          />
+        )}
+      />
+      <Controller
+        name="competenceDate"
+        control={control}
+        render={({ field }) => (
+          <CampoData
+            label="Competência"
+            value={field.value}
+            onChange={field.onChange}
+            error={Boolean(errors.competenceDate)}
+            helperText={errors.competenceDate?.message ?? 'Data em que a despesa foi incorrida.'}
           />
         )}
       />

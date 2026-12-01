@@ -145,7 +145,7 @@ export function PacienteForm({
                   onChange={(event) => planField.onChange(Number(event.target.value))}
                   error={Boolean(itemError?.healthPlanId)}
                   helperText={itemError?.healthPlanId?.message ?? ' '}
-                  sx={{ flex: 1, minWidth: 200 }}
+                  sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                 >
                   <MenuItem value="" disabled>
                     Selecione um plano
@@ -162,7 +162,7 @@ export function PacienteForm({
               label="Número do cartão"
               error={Boolean(itemError?.cardNumber)}
               helperText={itemError?.cardNumber?.message ?? ' '}
-              sx={{ flex: 1, minWidth: 180 }}
+              sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
               {...register(`insuranceCards.${index}.cardNumber`)}
             />
             <Controller

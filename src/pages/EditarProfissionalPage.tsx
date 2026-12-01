@@ -4,7 +4,6 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import {
   Alert,
   Button,
-  CircularProgress,
   FormControlLabel,
   IconButton,
   MenuItem,
@@ -13,6 +12,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BloqueiosSemanaisEditor } from '../components/BloqueiosSemanaisEditor'
@@ -169,7 +169,7 @@ export function EditarProfissionalPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Stack spacing={0.25}>
           <Typography variant="h5" fontWeight={700}>
             Profissional
@@ -198,14 +198,11 @@ export function EditarProfissionalPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando profissional...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando profissional..." />
       ) : null}
 
       {!loading && profissional ? (
-        <Stack component="form" id={FORM_ID} spacing={1.5} sx={{ maxWidth: 720 }} onSubmit={(event) => void salvar(event)}>
+        <Stack component="form" id={FORM_ID} spacing={1.5} onSubmit={(event) => void salvar(event)}>
           <TextField
             label="Nome"
             value={nome}
@@ -242,7 +239,7 @@ export function EditarProfissionalPage() {
                   }}
                   error={specialtyInvalida}
                   helperText={specialtyInvalida ? 'Selecione uma especialidade' : ' '}
-                  sx={{ flex: 1, minWidth: 220 }}
+                  sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                 >
                   <MenuItem value="" disabled>
                     Selecione uma especialidade

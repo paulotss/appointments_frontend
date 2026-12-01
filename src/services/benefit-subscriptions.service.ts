@@ -3,7 +3,6 @@ import type {
   BenefitEntitlement,
   BenefitInstallment,
   BenefitSubscription,
-  CreateBenefitSubscriptionRequest,
 } from '../types/cartao'
 import { mapMoney } from '../types/financeiro'
 import { apiClient } from './apiClient'
@@ -114,13 +113,6 @@ export async function listarAssinaturasDoPaciente(
     },
   })
   return response.data.map(mapSubscription)
-}
-
-export async function aderirCartao(
-  payload: CreateBenefitSubscriptionRequest,
-): Promise<BenefitSubscription> {
-  const response = await apiClient.post<BackendSubscription>('/benefit-subscriptions', payload)
-  return mapSubscription(response.data)
 }
 
 export async function cancelarAssinatura(id: number): Promise<BenefitSubscription> {

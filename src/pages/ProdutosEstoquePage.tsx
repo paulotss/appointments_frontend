@@ -4,7 +4,6 @@ import {
   Button,
   Checkbox,
   Chip,
-  CircularProgress,
   FormControlLabel,
   MenuItem,
   Paper,
@@ -12,6 +11,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { ProdutosEstoqueTable } from '../components/ProdutosEstoqueTable'
 import { listarEstoqueConsolidado } from '../services/products.service'
@@ -139,10 +139,7 @@ export function ProdutosEstoquePage() {
       </Typography>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando estoque...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando estoque..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 

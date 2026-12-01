@@ -3,17 +3,14 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   MenuItem,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PacienteBuscaAutocomplete } from '../components/PacienteBuscaAutocomplete'
@@ -66,6 +63,7 @@ export function UsuariosPage() {
   const [profissionalEdicao, setProfissionalEdicao] = useState<HealthProfessional | null>(null)
   const [savingEdit, setSavingEdit] = useState(false)
   function abrirEdicao(usuario: SystemUser) {
+    if (savingEdit) return
     setEditando(usuario)
     setNomeEdicao(usuario.name)
     setLoginEdicao(usuario.usernameLogin)
@@ -175,7 +173,7 @@ export function UsuariosPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Usuarios do sistema
         </Typography>
@@ -185,29 +183,13 @@ export function UsuariosPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando usuarios...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando usuarios..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && usuarios.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum usuario encontrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && !error && usuarios.length > 0 ? (
-        <Paper sx={{ p: 0 }}>
-          <UsuariosTable usuarios={usuarios} onEditar={abrirEdicao} onExcluir={excluir} />
-        </Paper>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar usuario</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar usuario">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <TextField
               label="Nome"
@@ -274,9 +256,9 @@ export function UsuariosPage() {
               />
             ) : null}
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button
             onClick={salvarEdicao}
             variant="contained"
@@ -292,8 +274,21 @@ export function UsuariosPage() {
           >
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      {!loading && !error && usuarios.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum usuario encontrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && !error && usuarios.length > 0 ? (
+        <Paper sx={{ p: 0 }}>
+          <UsuariosTable usuarios={usuarios} onEditar={abrirEdicao} onExcluir={excluir} />
+        </Paper>
+      ) : null}
+
     </Stack>
   )
 }

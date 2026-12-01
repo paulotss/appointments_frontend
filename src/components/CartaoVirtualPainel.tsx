@@ -2,13 +2,10 @@ import {
   Alert,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Stack,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from './PainelEmLinha'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   baixarCanvasJpeg,
@@ -18,13 +15,13 @@ import {
   type CartaoVirtualDados,
 } from '../utils/cartaoVirtual'
 
-interface CartaoVirtualDialogProps {
+interface CartaoVirtualPainelProps {
   open: boolean
   dados: CartaoVirtualDados | null
   onClose: () => void
 }
 
-export function CartaoVirtualDialog({ open, dados, onClose }: CartaoVirtualDialogProps) {
+export function CartaoVirtualPainel({ open, dados, onClose }: CartaoVirtualPainelProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const bitmapRef = useRef<HTMLCanvasElement | null>(null)
   const [geracao, setGeracao] = useState(0)
@@ -84,9 +81,8 @@ export function CartaoVirtualDialog({ open, dados, onClose }: CartaoVirtualDialo
   }
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Cartão virtual</DialogTitle>
-      <DialogContent>
+    <PainelEmLinha open={open} onClose={onClose} titulo="Cartão virtual">
+      <Stack spacing={1.5}>
         {erro ? (
           <Alert severity="error" sx={{ mb: 1 }}>
             {erro}
@@ -108,13 +104,13 @@ export function CartaoVirtualDialog({ open, dados, onClose }: CartaoVirtualDialo
             borderRadius: 8,
           }}
         />
-      </DialogContent>
-      <DialogActions>
+      </Stack>
+      <AcoesPainel>
         <Button onClick={onClose}>Fechar</Button>
         <Button variant="contained" disabled={!pronto || baixando} onClick={() => void baixar()}>
           {baixando ? 'Baixando...' : 'Baixar JPEG'}
         </Button>
-      </DialogActions>
-    </Dialog>
+      </AcoesPainel>
+    </PainelEmLinha>
   )
 }

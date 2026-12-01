@@ -1,3 +1,5 @@
+import type { PatientPaymentRequest } from './financeiro'
+
 export interface ProcedurePackageItem {
   id: number
   packageId: number
@@ -71,7 +73,7 @@ export interface PatientPackage {
   items: PatientPackageItem[]
 }
 
-export interface CreatePatientPackageRequest {
+export interface CreatePatientPackageRequest extends PatientPaymentRequest {
   patientId: number
   packageId: number
   paymentMethod: 'pix' | 'debit' | 'credit' | 'cash' | 'transfer'

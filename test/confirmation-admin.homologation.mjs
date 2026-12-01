@@ -70,12 +70,12 @@ async function select(label, option) {
 }
 async function openContact(key) {
   await row(key).first().getByRole('button', { name: 'Resolver pendência' }).click()
-  await page.getByRole('dialog').waitFor()
-  assert.equal(await page.getByRole('dialog').getByRole('textbox').count(), 0, 'No manual technical references or phone fields')
+  await page.getByRole('region', { name: 'Verificar contato' }).waitFor()
+  assert.equal(await page.getByRole('region', { name: 'Verificar contato' }).getByRole('textbox').count(), 0, 'No manual technical references or phone fields')
 }
 async function saveContact() {
-  await page.getByRole('dialog').getByRole('button', { name: 'Salvar', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await page.getByRole('region', { name: 'Verificar contato' }).getByRole('button', { name: 'Salvar', exact: true }).click()
+  await page.getByRole('region', { name: 'Verificar contato' }).waitFor({ state: 'hidden' })
 }
 try {
   await page.goto(`${origin}/confirmacao/campanhas`)
@@ -87,7 +87,7 @@ try {
   await page.getByRole('button', { name: 'Abrir campanha', exact: true }).click()
   await page.getByLabel('Data', { exact: true }).fill('2099-03-06')
   const created = page.waitForResponse((response) => response.url().endsWith('/api/confirmation-campaigns') && response.request().method() === 'POST')
-  await page.getByRole('dialog').getByRole('button', { name: 'Abrir', exact: true }).click()
+  await page.getByRole('region', { name: 'Abrir campanha' }).getByRole('button', { name: 'Abrir', exact: true }).click()
   const response = await created
   assert.equal(response.status(), 201)
   const campaign = await response.json()
@@ -124,7 +124,7 @@ try {
   await select('De quem é o número', 'Responsável legal')
   await select('Verificação do número', 'Verificação realizada neste atendimento')
   await select('Procedimento realizado', 'Responsável presente')
-  await page.getByRole('dialog').getByRole('button', { name: 'Salvar', exact: true }).click()
+  await page.getByRole('region', { name: 'Verificar contato' }).getByRole('button', { name: 'Salvar', exact: true }).click()
   await page.getByText('Responsável legal só fica verificado', { exact: false }).waitFor()
   await assertPersonState('minor', 'PENDING', 'minor_guardian_missing')
   await select('Vínculo do responsável legal', 'Verificado neste atendimento')
@@ -208,7 +208,7 @@ try {
   await page.getByRole('heading', { name: 'Campanha 2099-03-07', exact: true }).waitFor()
   await row('noauth').getByRole('button', { name: 'Atualizar contato', exact: true }).click()
   await page.getByText('agendamento(s) reavaliado(s)', { exact: false }).waitFor()
-  assert.equal(await page.getByRole('dialog').count(), 0)
+  assert.equal(await page.getByRole('region', { name: 'Verificar contato' }).count(), 0)
   await assertPersonState('noauth', 'ELIGIBLE', 'contact_ready')
   assert.deepEqual(await call(`/contact-registry/verifications?patientRef=${encodeURIComponent(person('noauth').patientRef)}`, { token: reception }), [])
   passed('missing phone reference is recovered from the source without a manual verification form')

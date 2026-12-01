@@ -69,12 +69,6 @@ const MENSAGENS_EXATAS: Record<string, string> = {
     'O modelo de visão do OpenRouter não está disponível no momento.',
   'OpenRouter is unreachable':
     'Não foi possível conectar ao OpenRouter no momento.',
-  'Higia model request failed':
-    'Não foi possível obter a resposta da Higia.',
-  'Higia model returned an empty response':
-    'A Higia não retornou uma resposta utilizável.',
-  'Higia exceeded the tool call limit':
-    'A Higia precisou de demasiadas consultas para responder. Tente uma pergunta mais específica.',
   'Vision provider failed to extract guide data':
     'Não foi possível ler a guia. Tente outra imagem ou um PDF mais nítido.',
   'health plan was not found in the system; register it before importing':

@@ -13,6 +13,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import {
   assumirPendencia,
@@ -232,7 +233,7 @@ export function ConfirmacaoRespostas({ campaignId }: { campaignId: number }) {
         </Button>
       </Stack>
       {!data ? (
-        <Typography>Carregando respostas.</Typography>
+        <CarregamentoPagina mensagem="Carregando respostas." />
       ) : !data.responses.length ? (
         <Typography>Nenhuma tentativa operacional registrada.</Typography>
       ) : (

@@ -34,6 +34,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { atualizarChamada, listarChamadas } from '../services/calls.service'
@@ -405,10 +406,7 @@ export function ChamadasPage() {
       </Box>
 
       {loading ? (
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <CircularProgress size={20} />
-          <Typography>Carregando chamadas...</Typography>
-        </Stack>
+        <CarregamentoPagina mensagem="Carregando chamadas..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 

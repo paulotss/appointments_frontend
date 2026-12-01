@@ -3,16 +3,13 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import {
   Alert,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from './PainelEmLinha'
 import { useEffect, useMemo, useState } from 'react'
 import type { ProfessionalScheduleDay, ScheduleExceptionInput, ScheduleExceptionKind } from '../types/bloqueioHorario'
 import {
@@ -30,7 +27,7 @@ type ExcecaoRascunho = {
   note: string
 }
 
-interface AjusteBloqueioDiaDialogProps {
+interface AjusteBloqueioDiaPainelProps {
   open: boolean
   profissionalNome: string
   dia: ProfessionalScheduleDay | null
@@ -49,14 +46,14 @@ function novaExcecao(kind: ScheduleExceptionKind, startTime: string, endTime: st
   }
 }
 
-export function AjusteBloqueioDiaDialog({
+export function AjusteBloqueioDiaPainel({
   open,
   profissionalNome,
   dia,
   saving,
   onClose,
   onSave,
-}: AjusteBloqueioDiaDialogProps) {
+}: AjusteBloqueioDiaPainelProps) {
   const [excecoes, setExcecoes] = useState<ExcecaoRascunho[]>([])
 
   useEffect(() => {
@@ -108,11 +105,8 @@ export function AjusteBloqueioDiaDialog({
   }
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle>
-        Bloqueio de {profissionalNome} em {dia ? tituloDiaPt(dia.date) : ''}
-      </DialogTitle>
-      <DialogContent>
+    <PainelEmLinha open={open} onClose={saving ? undefined : onClose} titulo={`Bloqueio de ${profissionalNome} em ${dia ? tituloDiaPt(dia.date) : ""}`}>
+      <Stack spacing={1.5}>
         <Stack spacing={2} sx={{ mt: 0.5 }}>
           <Stack spacing={1}>
             <Typography variant="subtitle2" fontWeight={700}>
@@ -222,8 +216,8 @@ export function AjusteBloqueioDiaDialog({
             </Alert>
           )}
         </Stack>
-      </DialogContent>
-      <DialogActions>
+      </Stack>
+      <AcoesPainel>
         <Button onClick={onClose} disabled={saving}>
           Cancelar
         </Button>
@@ -243,7 +237,7 @@ export function AjusteBloqueioDiaDialog({
         >
           Salvar
         </Button>
-      </DialogActions>
-    </Dialog>
+      </AcoesPainel>
+    </PainelEmLinha>
   )
 }

@@ -6,6 +6,7 @@ export const pagamentoSchema = z.object({
   kind: z.enum(PAYABLE_KINDS, { error: 'Selecione o tipo' }),
   description: z.string().trim().min(1, 'Informe a descrição').max(255, 'Descrição muito longa'),
   amount: z.number({ error: 'Informe o valor' }).positive('Informe o valor'),
+  competenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data de competência').or(z.literal('')).optional(),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data de vencimento'),
   invoiceNumber: z.string().max(60, 'Número da nota muito longo').optional(),
   notes: z.string().optional(),

@@ -41,7 +41,7 @@ import {
   type PatientCandidate,
 } from '../types/confirmacao'
 import { mensagemErroApi } from '../utils/apiError'
-import { VerificarContatoDialog, type ContextoContato } from './VerificarContatoDialog'
+import { VerificarContatoPainel, type ContextoContato } from './VerificarContatoPainel'
 
 function quando(valor: string): string {
   const data = new Date(valor)
@@ -356,7 +356,7 @@ export function ConfirmacaoContatosPage() {
         </AccordionDetails>
       </Accordion>
       {contexto ? (
-        <VerificarContatoDialog
+        <VerificarContatoPainel
           contexto={contexto}
           onClose={() => setContexto(null)}
           onSaved={async () => {

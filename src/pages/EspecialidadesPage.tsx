@@ -3,16 +3,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EspecialidadesTable } from '../components/EspecialidadesTable'
@@ -36,6 +33,7 @@ export function EspecialidadesPage() {
   const [savingEdit, setSavingEdit] = useState(false)
 
   function abrirEdicao(especialidade: Especialidade) {
+    if (savingEdit) return
     setEditando(especialidade)
     setNomeEdicao(especialidade.nome)
     setCbosEdicao(especialidade.cbosCode ?? '')
@@ -108,7 +106,7 @@ export function EspecialidadesPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Especialidades
         </Typography>
@@ -122,14 +120,45 @@ export function EspecialidadesPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando especialidades...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando especialidades..." />
       ) : null}
 
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
+
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar especialidade">
+        <Stack spacing={1.5}>
+          <TextField
+            label="Nome"
+            value={nomeEdicao}
+            onChange={(event) => setNomeEdicao(event.target.value)}
+            fullWidth
+            error={Boolean(nomeEdicao) && nomeInvalido}
+            helperText={Boolean(nomeEdicao) && nomeInvalido ? 'Minimo 2 caracteres' : ' '}
+          />
+          <CbosAutocomplete
+            label="CBO-S"
+            value={cbosEdicao}
+            onChange={setCbosEdicao}
+            error={Boolean(cbosEdicao) && cbosInvalido}
+            helperText={
+              Boolean(cbosEdicao) && cbosInvalido
+                ? 'CBO-S deve ter 6 dígitos'
+                : 'Código da ocupação desta especialidade'
+            }
+          />
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
+          <Button
+            onClick={salvarEdicao}
+            variant="contained"
+            disabled={savingEdit || nomeInvalido || cbosInvalido}
+          >
+            Salvar
+          </Button>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       {!loading && !error && especialidades.length === 0 ? (
         <Paper sx={{ p: 3 }}>
@@ -147,42 +176,6 @@ export function EspecialidadesPage() {
         </Paper>
       ) : null}
 
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="xs">
-        <DialogTitle>Editar especialidade</DialogTitle>
-        <DialogContent>
-          <TextField
-            label="Nome"
-            value={nomeEdicao}
-            onChange={(event) => setNomeEdicao(event.target.value)}
-            fullWidth
-            autoFocus
-            margin="dense"
-            error={Boolean(nomeEdicao) && nomeInvalido}
-            helperText={Boolean(nomeEdicao) && nomeInvalido ? 'Minimo 2 caracteres' : ' '}
-          />
-          <CbosAutocomplete
-            label="CBO-S"
-            value={cbosEdicao}
-            onChange={setCbosEdicao}
-            error={Boolean(cbosEdicao) && cbosInvalido}
-            helperText={
-              Boolean(cbosEdicao) && cbosInvalido
-                ? 'CBO-S deve ter 6 dígitos'
-                : 'Código da ocupação desta especialidade'
-            }
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
-          <Button
-            onClick={salvarEdicao}
-            variant="contained"
-            disabled={savingEdit || nomeInvalido || cbosInvalido}
-          >
-            Salvar
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Stack>
   )
 }

@@ -3,14 +3,12 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   Typography,
 } from '@mui/material'
+import { PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PacoteForm } from '../components/PacoteForm'
@@ -95,7 +93,7 @@ export function PacotesPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Pacotes
         </Typography>
@@ -105,33 +103,13 @@ export function PacotesPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando pacotes...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando pacotes..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && pacotes.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum pacote cadastrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && pacotes.length > 0 ? (
-        <Paper sx={{ p: 0 }}>
-          <PacotesTable
-            pacotes={pacotes}
-            onEditar={setEditando}
-            onExcluir={(item) => void excluir(item)}
-          />
-        </Paper>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={() => setEditando(null)} fullWidth maxWidth="md">
-        <DialogTitle>Editar pacote</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : () => setEditando(null)} titulo="Editar pacote">
+        <Stack spacing={1.5}>
           {editando ? (
             <Box sx={{ mt: 1 }}>
               <PacoteForm
@@ -153,8 +131,25 @@ export function PacotesPage() {
               />
             </Box>
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </Stack>
+      </PainelEmLinha>
+
+      {!loading && !error && pacotes.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum pacote cadastrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && pacotes.length > 0 ? (
+        <Paper sx={{ p: 0 }}>
+          <PacotesTable
+            pacotes={pacotes}
+            onEditar={(item) => { if (!savingEdit) setEditando(item) }}
+            onExcluir={(item) => void excluir(item)}
+          />
+        </Paper>
+      ) : null}
+
     </Stack>
   )
 }

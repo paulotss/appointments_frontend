@@ -20,7 +20,7 @@ import {
 import { Fragment, useMemo, useState } from 'react'
 import type { LoteEstoque, LoteEstoqueFornecedor } from '../types/estoque'
 import { normalizarValorLote } from '../services/stock-batches.service'
-import { FornecedorDetalheDialog } from './FornecedorDetalheDialog'
+import { FornecedorDetalhePainel } from './FornecedorDetalhePainel'
 
 interface LotesTableProps {
   lotes: LoteEstoque[]
@@ -291,7 +291,7 @@ export function LotesTable({ lotes, onEditar, onFechar, onChaveCopiada }: LotesT
         </Table>
       </TableContainer>
 
-      <FornecedorDetalheDialog
+      <FornecedorDetalhePainel
         fornecedor={fornecedorModal}
         open={Boolean(fornecedorModal)}
         onClose={() => setFornecedorModal(null)}

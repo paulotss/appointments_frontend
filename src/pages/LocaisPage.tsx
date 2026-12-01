@@ -3,16 +3,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LocaisTable } from '../components/LocaisTable'
@@ -30,6 +27,7 @@ export function LocaisPage() {
   const [savingEdit, setSavingEdit] = useState(false)
 
   function abrirEdicao(local: LocalArmazenamento) {
+    if (savingEdit) return
     setEditando(local)
     setNomeEdicao(local.nome)
   }
@@ -92,7 +90,7 @@ export function LocaisPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Locais de armazenamento
         </Typography>
@@ -106,13 +104,29 @@ export function LocaisPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando locais...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando locais..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
+
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar local">
+        <Stack spacing={1.5}>
+          <TextField
+            label="Nome"
+            value={nomeEdicao}
+            onChange={(event) => setNomeEdicao(event.target.value)}
+            fullWidth
+            error={Boolean(nomeEdicao) && nomeInvalido}
+            helperText={Boolean(nomeEdicao) && nomeInvalido ? 'Minimo 2 caracteres' : ' '}
+          />
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
+          <Button onClick={salvarEdicao} variant="contained" disabled={savingEdit || nomeInvalido}>
+            Salvar
+          </Button>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       {!loading && !error && locais.length === 0 ? (
         <Paper sx={{ p: 3 }}>
@@ -126,27 +140,6 @@ export function LocaisPage() {
         </Paper>
       ) : null}
 
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="xs">
-        <DialogTitle>Editar local</DialogTitle>
-        <DialogContent>
-          <TextField
-            label="Nome"
-            value={nomeEdicao}
-            onChange={(event) => setNomeEdicao(event.target.value)}
-            fullWidth
-            autoFocus
-            margin="dense"
-            error={Boolean(nomeEdicao) && nomeInvalido}
-            helperText={Boolean(nomeEdicao) && nomeInvalido ? 'Minimo 2 caracteres' : ' '}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
-          <Button onClick={salvarEdicao} variant="contained" disabled={savingEdit || nomeInvalido}>
-            Salvar
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Stack>
   )
 }

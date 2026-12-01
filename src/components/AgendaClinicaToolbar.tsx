@@ -111,8 +111,7 @@ export function AgendaClinicaToolbar({
           alignItems: 'center',
           gap: 1,
           minWidth: 0,
-          overflowX: 'auto',
-          flexWrap: 'nowrap',
+          flexWrap: 'wrap',
         }}
       >
         {permitirNovo ? (
@@ -156,7 +155,7 @@ export function AgendaClinicaToolbar({
             flexShrink: 0,
             textTransform: 'none',
             fontWeight: 700,
-            fontSize: '1.05rem',
+            fontSize: { xs: '0.875rem', sm: '1.05rem' },
             color: 'text.primary',
             px: 1,
             whiteSpace: 'nowrap',
@@ -164,31 +163,6 @@ export function AgendaClinicaToolbar({
         >
           {titulo}
         </Button>
-
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            flex: 1,
-            minWidth: 0,
-          }}
-        >
-          {filtroProfissional ? (
-            <AgendaFiltroPessoaChip
-              name={filtroProfissional.name}
-              tipo="profissional"
-              onDelete={() => onFiltroProfissionalChange(null)}
-            />
-          ) : null}
-          {filtroPaciente ? (
-            <AgendaFiltroPessoaChip
-              name={filtroPaciente.name}
-              tipo="paciente"
-              onDelete={() => onFiltroPacienteChange(null)}
-            />
-          ) : null}
-        </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, ml: 'auto', flexShrink: 0 }}>
           {permitirBusca ? (
@@ -223,6 +197,17 @@ export function AgendaClinicaToolbar({
             {VISAO_LABELS[visao]}
           </Button>
         </Box>
+
+        {(filtroProfissional || filtroPaciente) && (
+          <Box sx={{ flexBasis: '100%', display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
+            {filtroProfissional && (
+              <AgendaFiltroPessoaChip name={filtroProfissional.name} tipo="profissional" onDelete={() => onFiltroProfissionalChange(null)} />
+            )}
+            {filtroPaciente && (
+              <AgendaFiltroPessoaChip name={filtroPaciente.name} tipo="paciente" onDelete={() => onFiltroPacienteChange(null)} />
+            )}
+          </Box>
+        )}
       </Box>
 
       <Popover

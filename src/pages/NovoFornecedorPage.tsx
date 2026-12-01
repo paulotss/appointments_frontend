@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -54,7 +55,7 @@ export function NovoFornecedorPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo fornecedor
         </Typography>
@@ -69,12 +70,7 @@ export function NovoFornecedorPage() {
 
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack
-        component="form"
-        spacing={2}
-        sx={{ maxWidth: 520 }}
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Nome fantasia"
           error={Boolean(errors.tradeName)}
@@ -114,7 +110,7 @@ export function NovoFornecedorPage() {
         <Button type="submit" variant="contained" disabled={loading}>
           {loading ? 'Salvando...' : 'Cadastrar fornecedor'}
         </Button>
-      </Stack>
+      </FormularioPagina>
     </Stack>
   )
 }

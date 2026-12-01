@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GuiaForm } from '../components/GuiaForm'
@@ -91,7 +92,7 @@ export function NovaGuiaPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Nova guia
         </Typography>
@@ -103,10 +104,7 @@ export function NovaGuiaPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando dados...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando dados..." />
       ) : null}
 
       {faltamDependencias ? (
@@ -114,7 +112,7 @@ export function NovaGuiaPage() {
       ) : null}
 
       {!loadingDados && !faltamDependencias ? (
-        <Stack sx={{ maxWidth: 640 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
           <GuiaForm
             key={formKey}
             defaultValues={{
@@ -138,7 +136,7 @@ export function NovaGuiaPage() {
             guideNumberServerError={guideNumberError}
             onSubmit={(values, arquivos) => void onSubmit(values, arquivos)}
           />
-        </Stack>
+        </Paper>
       ) : null}
     </Stack>
   )

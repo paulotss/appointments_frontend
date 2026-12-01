@@ -3,17 +3,14 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   MenuItem,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ProdutosConfigTable } from '../components/ProdutosConfigTable'
@@ -50,6 +47,7 @@ export function ProdutosConfigPage() {
   }, [buscaNome, produtos])
 
   function abrirEdicao(produto: ProdutoConfig) {
+    if (savingEdit) return
     setEditando(produto)
     setNomeEdicao(produto.nome)
     setSkuEdicao(produto.sku)
@@ -140,7 +138,7 @@ export function ProdutosConfigPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Produtos
         </Typography>
@@ -154,50 +152,13 @@ export function ProdutosConfigPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando produtos...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando produtos..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && produtos.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum produto encontrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && !error && produtos.length > 0 ? (
-        <Stack spacing={2}>
-          <TextField
-            label="Buscar por nome"
-            size="small"
-            fullWidth
-            value={buscaNome}
-            onChange={(event) => setBuscaNome(event.target.value)}
-          />
-
-          {produtosFiltrados.length === 0 ? (
-            <Paper sx={{ p: 3 }}>
-              <Typography>Nenhum produto encontrado para a busca.</Typography>
-            </Paper>
-          ) : (
-            <Paper sx={{ p: 0 }}>
-              <ProdutosConfigTable
-                produtos={produtosFiltrados}
-                categoriasPorId={categoriasPorId}
-                onEditar={abrirEdicao}
-                onExcluir={excluir}
-              />
-            </Paper>
-          )}
-        </Stack>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar produto</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar produto">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <TextField
               label="Nome"
@@ -252,9 +213,9 @@ export function ProdutosConfigPage() {
               }
             />
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button
             onClick={salvarEdicao}
             variant="contained"
@@ -269,8 +230,42 @@ export function ProdutosConfigPage() {
           >
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      {!loading && !error && produtos.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum produto encontrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && !error && produtos.length > 0 ? (
+        <Stack spacing={2}>
+          <TextField
+            label="Buscar por nome"
+            size="small"
+            fullWidth
+            value={buscaNome}
+            onChange={(event) => setBuscaNome(event.target.value)}
+          />
+
+          {produtosFiltrados.length === 0 ? (
+            <Paper sx={{ p: 3 }}>
+              <Typography>Nenhum produto encontrado para a busca.</Typography>
+            </Paper>
+          ) : (
+            <Paper sx={{ p: 0 }}>
+              <ProdutosConfigTable
+                produtos={produtosFiltrados}
+                categoriasPorId={categoriasPorId}
+                onEditar={abrirEdicao}
+                onExcluir={excluir}
+              />
+            </Paper>
+          )}
+        </Stack>
+      ) : null}
+
     </Stack>
   )
 }

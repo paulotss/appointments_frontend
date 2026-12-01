@@ -29,6 +29,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getIsAdmin } from '../services/authStorage'
@@ -346,10 +347,7 @@ export function MensagensPage() {
       </Box>
 
       {loading ? (
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <CircularProgress size={20} />
-          <Typography>Carregando mensagens...</Typography>
-        </Stack>
+        <CarregamentoPagina mensagem="Carregando mensagens..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 

@@ -7,7 +7,6 @@ import {
   Autocomplete,
   Button,
   Checkbox,
-  CircularProgress,
   FormControlLabel,
   FormHelperText,
   IconButton,
@@ -16,6 +15,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch, type DefaultValues } from 'react-hook-form'
 import { guiaSchema, type GuiaFormInput, type GuiaFormValues } from '../schemas/guia.schema'
@@ -494,10 +494,7 @@ export function GuiaForm({
         />
       ) : null}
       {loadingProcedimentos ? (
-        <Stack direction="row" alignItems="center" gap={1}>
-          <CircularProgress size={16} />
-          <Typography variant="body2">Carregando procedimentos do plano...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando procedimentos do plano..." />
       ) : null}
 
       {fields.map((field, index) => {
@@ -531,7 +528,7 @@ export function GuiaForm({
                   }}
                   error={Boolean(itemError?.procedureId)}
                   helperText={itemError?.procedureId?.message ?? ' '}
-                  sx={{ flex: 1, minWidth: 240 }}
+                  sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                   disabled={opcoes.length === 0 && procedureField.value == null}
                 >
                   <MenuItem value="" disabled>

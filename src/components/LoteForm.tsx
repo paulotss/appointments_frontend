@@ -127,7 +127,7 @@ export function LoteForm({
     : 'Custo unitario (unidade base)'
 
   return (
-    <Stack spacing={2} sx={{ maxWidth: 520 }}>
+    <Stack spacing={2}>
       <Controller
         name="productId"
         control={control}

@@ -7,7 +7,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -30,6 +29,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { CampoValorMoeda } from '../components/CampoValorMoeda'
@@ -205,6 +206,7 @@ export function GuiasPage() {
   }
 
   function abrirEdicao(guia: InsuranceGuide) {
+    if (savingEdit) return
     const prazo = prazoDoPlano(guia, planos)
     setEditando(guia)
     setPacienteEdicao(
@@ -591,7 +593,7 @@ export function GuiasPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Guias
         </Typography>
@@ -731,51 +733,8 @@ export function GuiasPage() {
         </Stack>
       </Stack>
 
-      <Paper sx={{ p: 0 }}>
-        {loading || guiasExibidas.length > 0 ? (
-          <GuiasTable
-            loading={loading}
-            guias={guiasExibidas}
-            onAbrir={(guia) => navigate(`/guias/${guia.id}`)}
-            onEditar={abrirEdicao}
-            onExcluir={(guia) => void excluir(guia)}
-            onFaturar={(guia) => {
-              setFaturarError(null)
-              setFaturando(guia)
-            }}
-          />
-        ) : (
-          <Box sx={{ p: 3 }}>
-            <Typography>
-              {guias.length === 0
-                ? 'Nenhuma guia encontrada.'
-                : 'Nenhuma guia encontrada para os filtros selecionados.'}
-            </Typography>
-          </Box>
-        )}
-        {!loading ? (
-          <TablePagination
-            component="div"
-            count={totalExibido}
-            page={pageSegura}
-            onPageChange={(_, nextPage) => setPage(nextPage)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(event) => {
-              setRowsPerPage(Number(event.target.value))
-              setPage(0)
-            }}
-            rowsPerPageOptions={PAGE_SIZE_OPTIONS}
-            labelRowsPerPage="Por página"
-            labelDisplayedRows={({ from, to, count }) =>
-              count === 0 ? '0–0 de 0' : `${from}–${to} de ${count !== -1 ? count : `mais de ${to}`}`
-            }
-          />
-        ) : null}
-      </Paper>
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="md">
-        <DialogTitle>Editar guia</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar guia">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <PacienteBuscaAutocomplete
               value={pacienteEdicao}
@@ -1014,14 +973,56 @@ export function GuiasPage() {
               Adicionar procedimento
             </Button>
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button onClick={() => void salvarEdicao()} variant="contained" disabled={savingEdit || formInvalido}>
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      <Paper sx={{ p: 0 }}>
+        {loading || guiasExibidas.length > 0 ? (
+          <GuiasTable
+            loading={loading}
+            guias={guiasExibidas}
+            onAbrir={(guia) => navigate(`/guias/${guia.id}`)}
+            onEditar={abrirEdicao}
+            onExcluir={(guia) => void excluir(guia)}
+            onFaturar={(guia) => {
+              setFaturarError(null)
+              setFaturando(guia)
+            }}
+          />
+        ) : (
+          <Box sx={{ p: 3 }}>
+            <Typography>
+              {guias.length === 0
+                ? 'Nenhuma guia encontrada.'
+                : 'Nenhuma guia encontrada para os filtros selecionados.'}
+            </Typography>
+          </Box>
+        )}
+        {!loading ? (
+          <TablePagination
+            component="div"
+            count={totalExibido}
+            page={pageSegura}
+            onPageChange={(_, nextPage) => setPage(nextPage)}
+            rowsPerPage={rowsPerPage}
+            onRowsPerPageChange={(event) => {
+              setRowsPerPage(Number(event.target.value))
+              setPage(0)
+            }}
+            rowsPerPageOptions={PAGE_SIZE_OPTIONS}
+            labelRowsPerPage="Por página"
+            labelDisplayedRows={({ from, to, count }) =>
+              count === 0 ? '0–0 de 0' : `${from}–${to} de ${count !== -1 ? count : `mais de ${to}`}`
+            }
+          />
+        ) : null}
+      </Paper>
 
       <Dialog
         open={Boolean(faturando)}
@@ -1065,10 +1066,7 @@ export function GuiasPage() {
               </RadioGroup>
             </FormControl>
             {loadingLotes ? (
-              <Stack direction="row" alignItems="center" gap={1.5}>
-                <CircularProgress size={20} />
-                <Typography>Carregando lotes abertos...</Typography>
-              </Stack>
+              <CarregamentoPagina mensagem="Carregando lotes abertos..." />
             ) : null}
             {!loadingLotes && lotesAbertos.length === 0 ? (
               <Typography variant="body2" color="text.secondary">

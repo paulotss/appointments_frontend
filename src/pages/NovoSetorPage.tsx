@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Alert, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -42,7 +43,7 @@ export function NovoSetorPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo setor
         </Typography>
@@ -57,12 +58,7 @@ export function NovoSetorPage() {
 
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack
-        component="form"
-        spacing={2}
-        sx={{ maxWidth: 520 }}
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Nome do setor"
           error={Boolean(errors.name)}
@@ -82,7 +78,7 @@ export function NovoSetorPage() {
         <Button type="submit" variant="contained" disabled={loading}>
           {loading ? 'Salvando...' : 'Cadastrar setor'}
         </Button>
-      </Stack>
+      </FormularioPagina>
     </Stack>
   )
 }

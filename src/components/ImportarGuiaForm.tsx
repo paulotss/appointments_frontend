@@ -52,7 +52,7 @@ import { PacienteBuscaAutocomplete } from './PacienteBuscaAutocomplete'
 import { ProfissionalBuscaAutocomplete } from './ProfissionalBuscaAutocomplete'
 
 const PASSOS = ['Documento', 'Conferência', 'Paciente', 'Guia'] as const
-const PASSO_CONTENT_SX = { width: '100%', maxWidth: 720 } as const
+const PASSO_CONTENT_SX = { width: '100%' } as const
 
 interface ImportarGuiaFormProps {
   register: UseFormRegister<ImportarGuiaFormInput>
@@ -328,7 +328,7 @@ export function ImportarGuiaForm({
   }
 
   return (
-    <Stepper activeStep={activeStep} orientation="vertical" sx={{ maxWidth: 720, width: '100%' }}>
+    <Stepper activeStep={activeStep} orientation="vertical" sx={{ width: '100%' }}>
       <Step>
         <StepLabel>{PASSOS[0]}</StepLabel>
         <StepContent sx={PASSO_CONTENT_SX}>

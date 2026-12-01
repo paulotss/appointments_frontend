@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ProcedimentoForm } from '../components/ProcedimentoForm'
@@ -60,7 +61,7 @@ export function NovoProcedimentoPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo procedimento
         </Typography>
@@ -76,10 +77,7 @@ export function NovoProcedimentoPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando dados...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando dados..." />
       ) : null}
 
       {!loadingDados && especialidades.length === 0 ? (
@@ -87,7 +85,7 @@ export function NovoProcedimentoPage() {
       ) : null}
 
       {!loadingDados && especialidades.length > 0 ? (
-        <Stack sx={{ maxWidth: 640 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
           <ProcedimentoForm
             defaultValues={{
               specialtyId: undefined,
@@ -102,7 +100,7 @@ export function NovoProcedimentoPage() {
             submitLabel="Cadastrar procedimento"
             onSubmit={(values) => void onSubmit(values)}
           />
-        </Stack>
+        </Paper>
       ) : null}
     </Stack>
   )

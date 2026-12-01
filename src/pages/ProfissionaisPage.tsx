@@ -3,13 +3,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Paper,
   Stack,
   TablePagination,
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ProfissionaisTable } from '../components/ProfissionaisTable'
@@ -82,7 +82,7 @@ export function ProfissionaisPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Profissionais
         </Typography>
@@ -107,10 +107,7 @@ export function ProfissionaisPage() {
       />
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando profissionais...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando profissionais..." />
       ) : null}
 
       {!loading && !error ? (

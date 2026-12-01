@@ -3,16 +3,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FornecedoresTable } from '../components/FornecedoresTable'
@@ -55,6 +52,7 @@ export function FornecedoresPage() {
   }, [busca, fornecedores])
 
   function abrirEdicao(fornecedor: Fornecedor) {
+    if (savingEdit) return
     setEditando(fornecedor)
     setLegalNameEdicao(fornecedor.legalName)
     setTradeNameEdicao(fornecedor.tradeName)
@@ -143,7 +141,7 @@ export function FornecedoresPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Fornecedores
         </Typography>
@@ -157,49 +155,13 @@ export function FornecedoresPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando fornecedores...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando fornecedores..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && fornecedores.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum fornecedor encontrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && !error && fornecedores.length > 0 ? (
-        <Stack spacing={2}>
-          <TextField
-            label="Buscar por nome, CNPJ ou e-mail"
-            size="small"
-            fullWidth
-            value={busca}
-            onChange={(event) => setBusca(event.target.value)}
-          />
-
-          {fornecedoresFiltrados.length === 0 ? (
-            <Paper sx={{ p: 3 }}>
-              <Typography>Nenhum fornecedor encontrado para a busca.</Typography>
-            </Paper>
-          ) : (
-            <Paper sx={{ p: 0 }}>
-              <FornecedoresTable
-                fornecedores={fornecedoresFiltrados}
-                onEditar={abrirEdicao}
-                onExcluir={excluir}
-              />
-            </Paper>
-          )}
-        </Stack>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar fornecedor</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar fornecedor">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <TextField
               label="Nome fantasia"
@@ -256,9 +218,9 @@ export function FornecedoresPage() {
               }
             />
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button
             onClick={salvarEdicao}
             variant="contained"
@@ -274,8 +236,41 @@ export function FornecedoresPage() {
           >
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      {!loading && !error && fornecedores.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum fornecedor encontrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && !error && fornecedores.length > 0 ? (
+        <Stack spacing={2}>
+          <TextField
+            label="Buscar por nome, CNPJ ou e-mail"
+            size="small"
+            fullWidth
+            value={busca}
+            onChange={(event) => setBusca(event.target.value)}
+          />
+
+          {fornecedoresFiltrados.length === 0 ? (
+            <Paper sx={{ p: 3 }}>
+              <Typography>Nenhum fornecedor encontrado para a busca.</Typography>
+            </Paper>
+          ) : (
+            <Paper sx={{ p: 0 }}>
+              <FornecedoresTable
+                fornecedores={fornecedoresFiltrados}
+                onEditar={abrirEdicao}
+                onExcluir={excluir}
+              />
+            </Paper>
+          )}
+        </Stack>
+      ) : null}
+
     </Stack>
   )
 }

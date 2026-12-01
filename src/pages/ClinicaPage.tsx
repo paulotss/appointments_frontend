@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Button, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { clinicaSchema, type ClinicaFormInput, type ClinicaFormValues } from '../schemas/clinica.schema'
@@ -77,14 +79,12 @@ export function ClinicaPage() {
       {success ? <Alert severity="success">{success}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando cadastro da clínica...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando cadastro da clínica..." />
       ) : (
-        <Stack component="form" spacing={2} sx={{ maxWidth: 540 }} onSubmit={handleSubmit(onSubmit)}>
+        <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
           <TextField
             label="Razão social"
+            sx={{ gridColumn: '1 / -1' }}
             error={Boolean(errors.legalName)}
             helperText={errors.legalName?.message}
             {...register('legalName')}
@@ -101,10 +101,10 @@ export function ClinicaPage() {
             helperText={errors.cnes?.message ?? '7 dígitos'}
             {...register('cnes')}
           />
-          <Button type="submit" variant="contained" disabled={saving} sx={{ alignSelf: 'flex-start' }}>
+          <Button type="submit" variant="contained" disabled={saving}>
             {saving ? 'Salvando...' : 'Salvar'}
           </Button>
-        </Stack>
+        </FormularioPagina>
       )}
     </Stack>
   )

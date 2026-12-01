@@ -1,4 +1,5 @@
-import { Alert, CircularProgress, Dialog, DialogContent, DialogTitle, Stack, Typography } from '@mui/material'
+import { Alert, Dialog, DialogContent, DialogTitle, Stack } from '@mui/material'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import type { GuiaFormValues } from '../schemas/guia.schema'
 import { listarPlanosSaude } from '../services/health-plans.service'
@@ -110,10 +111,7 @@ export function NovaGuiaDialog({
         <Stack spacing={2} sx={{ mt: 1 }}>
           {error ? <Alert severity="error">{error}</Alert> : null}
           {loadingDados ? (
-            <Stack direction="row" alignItems="center" gap={1.5}>
-              <CircularProgress size={20} />
-              <Typography>Carregando dados...</Typography>
-            </Stack>
+            <CarregamentoPagina tipo="formulario" mensagem="Carregando dados..." />
           ) : null}
           {faltamPlanos ? (
             <Alert severity="warning">Cadastre um plano de saúde antes de criar uma guia.</Alert>

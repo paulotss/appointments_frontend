@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  CircularProgress,
   MenuItem,
   Paper,
   Stack,
@@ -15,6 +14,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { criarLoteTiss } from '../services/billing-batches.service'
@@ -153,7 +153,7 @@ export function NovoLoteTissPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo lote
         </Typography>
@@ -165,10 +165,7 @@ export function NovoLoteTissPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingPlanos ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando planos...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando planos..." />
       ) : (
         <Paper sx={{ p: 3 }}>
           <Stack spacing={2}>
@@ -207,10 +204,7 @@ export function NovoLoteTissPage() {
             </Stack>
 
             {loadingGuias ? (
-              <Stack direction="row" alignItems="center" gap={1.5}>
-                <CircularProgress size={20} />
-                <Typography>Carregando guias...</Typography>
-              </Stack>
+              <CarregamentoPagina mensagem="Carregando guias..." />
             ) : null}
 
             {healthPlanId === '' ? (

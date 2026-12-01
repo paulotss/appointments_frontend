@@ -150,7 +150,7 @@ export function ProcedimentoForm({
                   onChange={(event) => planField.onChange(Number(event.target.value))}
                   error={Boolean(itemError?.healthPlanId)}
                   helperText={itemError?.healthPlanId?.message ?? ' '}
-                  sx={{ flex: 1, minWidth: 220 }}
+                  sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                 >
                   <MenuItem value="" disabled>
                     Selecione um plano

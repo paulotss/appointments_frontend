@@ -18,7 +18,7 @@ import {
 import { Fragment, useMemo, useState } from 'react'
 import type { LoteEstoque, LoteEstoqueFornecedor, ProdutoEstoqueConsolidado } from '../types/estoque'
 import { normalizarValorLote } from '../services/stock-batches.service'
-import { FornecedorDetalheDialog } from './FornecedorDetalheDialog'
+import { FornecedorDetalhePainel } from './FornecedorDetalhePainel'
 
 interface ProdutosEstoqueTableProps {
   produtos: ProdutoEstoqueConsolidado[]
@@ -332,7 +332,7 @@ export function ProdutosEstoqueTable({ produtos }: ProdutosEstoqueTableProps) {
         </Table>
       </TableContainer>
 
-      <FornecedorDetalheDialog
+      <FornecedorDetalhePainel
         fornecedor={fornecedorModal}
         open={Boolean(fornecedorModal)}
         onClose={() => setFornecedorModal(null)}

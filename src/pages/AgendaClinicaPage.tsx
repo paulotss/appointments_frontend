@@ -2,15 +2,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Paper,
   Snackbar,
   Stack,
   Typography,
 } from '@mui/material'
+import { PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getLoggedUser, getUserRole } from '../services/authStorage'
 import {
@@ -21,9 +19,9 @@ import {
 import { AgendaClinicaToolbar, type VisaoTela } from '../components/AgendaClinicaToolbar'
 import { AgendamentoClinicoForm } from '../components/AgendamentoClinicoForm'
 import { AgendamentosClinicosTable } from '../components/AgendamentosClinicosTable'
-import { AjusteBloqueioDiaDialog } from '../components/AjusteBloqueioDiaDialog'
+import { AjusteBloqueioDiaPainel } from '../components/AjusteBloqueioDiaPainel'
 import { ConfirmacaoForaDasRegrasDialog } from '../components/ConfirmacaoForaDasRegrasDialog'
-import { TOP_BAR_HEIGHT } from '../layouts/AppLayout'
+import { TOP_BAR_HEIGHT } from '../layouts/layoutMetrics'
 import type { AgendamentoClinicoFormValues } from '../schemas/agendamentoClinico.schema'
 import {
   atualizarAgendamentoClinico,
@@ -404,6 +402,70 @@ export function AgendaClinicaPage() {
 
   return (
     <Box>
+      {dialogAberto && (
+        <Box sx={{ mb: 2 }}>
+          <PainelEmLinha
+            onClose={fecharDialog}
+            titulo={somenteLeitura ? 'Agendamento' : editando ? 'Editar agendamento' : 'Novo agendamento'}
+          >
+            {somenteLeitura && editando ? (
+              <Stack spacing={1} sx={{ py: 1 }}>
+                <Typography>
+                  {editando.healthProfessional?.name ?? 'Profissional'} ·{' '}
+                  {isoParaYmdSaoPaulo(editando.scheduledAt)} {isoParaHmSaoPaulo(editando.scheduledAt)}
+                </Typography>
+                <Typography>{CLINICAL_APPOINTMENT_STATUS_LABELS[editando.status]}</Typography>
+                {editando.notes ? <Typography>{editando.notes}</Typography> : null}
+                <Button onClick={fecharDialog} sx={{ alignSelf: 'flex-start' }}>
+                  Fechar
+                </Button>
+              </Stack>
+            ) : (
+              <AgendamentoClinicoForm
+                key={editando ? `edit-${editando.id}` : `novo-${dataPreenchida}-${horaPreenchida}`}
+                defaultValues={
+                  editando
+                    ? {
+                        patientId: editando.patientId,
+                        healthProfessionalId: editando.healthProfessionalId,
+                        scheduledDate: isoParaYmdSaoPaulo(editando.scheduledAt),
+                        scheduledTime: isoParaHmSaoPaulo(editando.scheduledAt),
+                        durationMinutes: duracaoMinutosEntre(editando.scheduledAt, editando.endsAt),
+                        status: editando.status,
+                        procedureIds: idsAvulsosDoAgendamento(editando),
+                        patientPackageItemIds: idsItensPacoteDoAgendamento(editando),
+                        benefitUses: usosCartaoDoAgendamento(editando),
+                        insuranceGuideIds: idsGuiasDoAgendamento(editando),
+                        notes: editando.notes ?? '',
+                      }
+                    : {
+                        patientId: undefined,
+                        healthProfessionalId: undefined,
+                        scheduledDate: dataPreenchida,
+                        scheduledTime: horaPreenchida,
+                        durationMinutes: 30,
+                        status: 'marked',
+                        procedureIds: [],
+                        patientPackageItemIds: [],
+                        benefitUses: [],
+                        insuranceGuideIds: [],
+                        notes: '',
+                      }
+                }
+                pacientes={filtroPaciente ? [filtroPaciente] : []}
+                profissionais={filtroProfissional ? [filtroProfissional] : []}
+                loading={saving}
+                submitLabel={editando ? 'Salvar' : 'Agendar'}
+                agendamentoAtual={editando}
+                onSubmit={(values) => void salvar(values)}
+                onCancel={fecharDialog}
+                onExcluir={editando ? () => void excluir() : undefined}
+              />
+            )}
+          </PainelEmLinha>
+        </Box>
+      )}
+
       <Box
         sx={{
           position: 'sticky',
@@ -495,10 +557,9 @@ export function AgendaClinicaPage() {
           </Typography>
         </Paper>
       ) : loading ? (
-        <Paper sx={{ p: 3, mt: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando agenda clínica...</Typography>
-        </Paper>
+        <Box sx={{ mt: 2 }}>
+          <CarregamentoPagina tipo="calendario" mensagem="Carregando agenda clínica..." />
+        </Box>
       ) : visao === 'lista' ? (
         <Box sx={{ mt: 2 }}>
           <AgendamentosClinicosTable agendamentos={agendamentos} onAbrir={abrirEvento} />
@@ -553,76 +614,6 @@ export function AgendaClinicaPage() {
         </Alert>
       </Snackbar>
 
-      <Dialog
-        open={dialogAberto}
-        onClose={fecharDialog}
-        fullWidth
-        maxWidth="md"
-        disableEnforceFocus
-      >
-        <DialogTitle>
-          {somenteLeitura ? 'Agendamento' : editando ? 'Editar agendamento' : 'Novo agendamento'}
-        </DialogTitle>
-        <DialogContent>
-          <Box sx={{ mt: 1 }}>
-            {dialogAberto && somenteLeitura && editando ? (
-              <Stack spacing={1} sx={{ py: 1 }}>
-                <Typography>
-                  {editando.healthProfessional?.name ?? 'Profissional'} ·{' '}
-                  {isoParaYmdSaoPaulo(editando.scheduledAt)} {isoParaHmSaoPaulo(editando.scheduledAt)}
-                </Typography>
-                <Typography>{CLINICAL_APPOINTMENT_STATUS_LABELS[editando.status]}</Typography>
-                {editando.notes ? <Typography>{editando.notes}</Typography> : null}
-                <Button onClick={fecharDialog} sx={{ alignSelf: 'flex-start' }}>
-                  Fechar
-                </Button>
-              </Stack>
-            ) : dialogAberto ? (
-              <AgendamentoClinicoForm
-                key={editando ? `edit-${editando.id}` : `novo-${dataPreenchida}-${horaPreenchida}`}
-                defaultValues={
-                  editando
-                    ? {
-                        patientId: editando.patientId,
-                        healthProfessionalId: editando.healthProfessionalId,
-                        scheduledDate: isoParaYmdSaoPaulo(editando.scheduledAt),
-                        scheduledTime: isoParaHmSaoPaulo(editando.scheduledAt),
-                        durationMinutes: duracaoMinutosEntre(editando.scheduledAt, editando.endsAt),
-                        status: editando.status,
-                        procedureIds: idsAvulsosDoAgendamento(editando),
-                        patientPackageItemIds: idsItensPacoteDoAgendamento(editando),
-                        benefitUses: usosCartaoDoAgendamento(editando),
-                        insuranceGuideIds: idsGuiasDoAgendamento(editando),
-                        notes: editando.notes ?? '',
-                      }
-                    : {
-                        patientId: undefined,
-                        healthProfessionalId: undefined,
-                        scheduledDate: dataPreenchida,
-                        scheduledTime: horaPreenchida,
-                        durationMinutes: 30,
-                        status: 'marked',
-                        procedureIds: [],
-                        patientPackageItemIds: [],
-                        benefitUses: [],
-                        insuranceGuideIds: [],
-                        notes: '',
-                      }
-                }
-                pacientes={filtroPaciente ? [filtroPaciente] : []}
-                profissionais={filtroProfissional ? [filtroProfissional] : []}
-                loading={saving}
-                submitLabel={editando ? 'Salvar' : 'Agendar'}
-                agendamentoAtual={editando}
-                onSubmit={(values) => void salvar(values)}
-                onCancel={fecharDialog}
-                onExcluir={editando ? () => void excluir() : undefined}
-              />
-            ) : null}
-          </Box>
-        </DialogContent>
-      </Dialog>
-
       <ConfirmacaoForaDasRegrasDialog
         open={avisosRegras.length > 0}
         warnings={avisosRegras}
@@ -635,7 +626,7 @@ export function AgendaClinicaPage() {
         onConfirm={() => void confirmarForaDasRegras()}
       />
 
-      <AjusteBloqueioDiaDialog
+      <AjusteBloqueioDiaPainel
         open={Boolean(ajusteDia) && Boolean(filtroProfissional)}
         profissionalNome={filtroProfissional?.name ?? ''}
         dia={diaEmAjuste}

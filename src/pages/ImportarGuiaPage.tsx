@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useForm, type DefaultValues } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -274,7 +275,7 @@ export function ImportarGuiaPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Importar guia
         </Typography>
@@ -286,10 +287,7 @@ export function ImportarGuiaPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando dados...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando dados..." />
       ) : (
         <Stack component="form" onSubmit={handleSubmit(onSubmit)}>
           <ImportarGuiaForm

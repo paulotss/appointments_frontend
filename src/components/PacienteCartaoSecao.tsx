@@ -1,6 +1,6 @@
+import { Link as RouterLink } from 'react-router-dom'
 import AddIcon from '@mui/icons-material/Add'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Accordion,
   AccordionDetails,
@@ -8,12 +8,6 @@ import {
   Alert,
   Button,
   Chip,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
   Stack,
   Table,
   TableBody,
@@ -23,20 +17,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { CartaoVirtualDialog } from './CartaoVirtualDialog'
+import { CartaoVirtualPainel } from './CartaoVirtualPainel'
 import { PacienteBuscaAutocomplete } from './PacienteBuscaAutocomplete'
-import { CampoData } from './CampoData'
-import {
-  adesaoCartaoSchema,
-  type AdesaoCartaoFormInput,
-  type AdesaoCartaoFormValues,
-} from '../schemas/cartao.schema'
-import { listarPlanosCartao } from '../services/benefit-plans.service'
 import {
   adicionarDependente,
-  aderirCartao,
   anotarBeneficio,
   cancelarAssinatura,
   listarAssinaturasDoPaciente,
@@ -44,14 +30,13 @@ import {
 } from '../services/benefit-subscriptions.service'
 import {
   BENEFIT_SUBSCRIPTION_STATUS_LABELS,
-  type BenefitPlan,
   type BenefitSubscription,
 } from '../types/cartao'
 import type { CartaoVirtualDados } from '../utils/cartaoVirtual'
 import type { Patient } from '../types/paciente'
 import { FINANCIAL_ENTRY_STATUS_LABELS } from '../types/financeiro'
 import { mensagemErroApi } from '../utils/apiError'
-import { formatarDataISO, hojeLocalISO } from '../utils/dataISO'
+import { formatarDataISO } from '../utils/dataISO'
 import { formatarMoedaBRL } from '../utils/moedaBRL'
 
 interface PacienteCartaoSecaoProps {
@@ -78,11 +63,9 @@ function dadosCartao(
 
 export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
   const [assinaturas, setAssinaturas] = useState<BenefitSubscription[]>([])
-  const [planos, setPlanos] = useState<BenefitPlan[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [dialogAberto, setDialogAberto] = useState(false)
   const [dependente, setDependente] = useState<Patient | null>(null)
   const [nota, setNota] = useState<Record<number, string>>({})
   const [cartao, setCartao] = useState<CartaoVirtualDados | null>(null)
@@ -91,12 +74,7 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
     setLoading(true)
     setError(null)
     try {
-      const [adesoes, catalogo] = await Promise.all([
-        listarAssinaturasDoPaciente(patientId),
-        listarPlanosCartao({ isActive: true }),
-      ])
-      setAssinaturas(adesoes)
-      setPlanos(catalogo)
+      setAssinaturas(await listarAssinaturasDoPaciente(patientId))
     } catch (err) {
       setError(mensagemErroApi(err, 'Não foi possível carregar o cartão do paciente.'))
     } finally {
@@ -107,41 +85,6 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
   useEffect(() => {
     void carregar()
   }, [carregar])
-
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<AdesaoCartaoFormInput, unknown, AdesaoCartaoFormValues>({
-    resolver: zodResolver(adesaoCartaoSchema),
-    defaultValues: {
-      planId: undefined,
-      startsAt: hojeLocalISO(),
-      billingDay: new Date().getDate(),
-      installmentCount: 12,
-    },
-  })
-
-  async function aderir(values: AdesaoCartaoFormValues) {
-    setError(null)
-    setSuccess(null)
-    try {
-      await aderirCartao({
-        patientId,
-        planId: values.planId,
-        startsAt: values.startsAt,
-        billingDay: values.billingDay,
-        installmentCount: values.installmentCount,
-      })
-      setDialogAberto(false)
-      reset()
-      setSuccess('Adesão criada. As parcelas estão pendentes no financeiro.')
-      await carregar()
-    } catch (err) {
-      setError(mensagemErroApi(err, 'Não foi possível aderir ao cartão.'))
-    }
-  }
 
   async function cancelar(item: BenefitSubscription) {
     const confirmou = window.confirm(
@@ -213,7 +156,8 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
           variant="outlined"
           startIcon={<AddIcon />}
           disabled={vigente}
-          onClick={() => setDialogAberto(true)}
+          component={RouterLink}
+          to={`/financeiro/receber?pacienteId=${patientId}&origem=cartao`}
         >
           Aderir
         </Button>
@@ -221,10 +165,7 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1}>
-          <CircularProgress size={16} />
-          <Typography variant="body2">Carregando cartão...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando cartão..." />
       ) : null}
       {!loading && assinaturas.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
@@ -401,6 +342,7 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
                     <TableCell>Vencimento</TableCell>
                     <TableCell align="right">Valor</TableCell>
                     <TableCell>Status</TableCell>
+                    <TableCell align="right">Ações</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -410,6 +352,13 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
                       <TableCell>{formatarDataISO(parcela.dueDate)}</TableCell>
                       <TableCell align="right">{formatarMoedaBRL(parcela.amount)}</TableCell>
                       <TableCell>{FINANCIAL_ENTRY_STATUS_LABELS[parcela.status]}</TableCell>
+                      <TableCell align="right">
+                        {parcela.status === 'pending' && (
+                          <Button component={RouterLink} to={`/financeiro/receber?parcelaId=${parcela.id}`} size="small">
+                            Receber
+                          </Button>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -431,69 +380,7 @@ export function PacienteCartaoSecao({ patientId }: PacienteCartaoSecaoProps) {
         )
       })}
 
-      <Dialog open={dialogAberto} onClose={() => setDialogAberto(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Aderir ao cartão</DialogTitle>
-        <DialogContent>
-          <Stack component="form" id="aderir-cartao" spacing={2} sx={{ mt: 1 }} onSubmit={handleSubmit(aderir)}>
-            <Controller
-              name="planId"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  select
-                  label="Plano"
-                  value={field.value ?? ''}
-                  onChange={(event) => field.onChange(Number(event.target.value))}
-                  error={Boolean(errors.planId)}
-                  helperText={errors.planId?.message}
-                >
-                  {planos.map((plano) => (
-                    <MenuItem key={plano.id} value={plano.id}>
-                      {plano.name} — {formatarMoedaBRL(plano.annualPrice)} / ano
-                    </MenuItem>
-                  ))}
-                </TextField>
-              )}
-            />
-            <Controller
-              name="startsAt"
-              control={control}
-              render={({ field }) => (
-                <CampoData
-                  label="Início"
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={Boolean(errors.startsAt)}
-                  helperText={errors.startsAt?.message ?? 'A validade é de um ano.'}
-                />
-              )}
-            />
-            <TextField
-              label="Dia de vencimento"
-              type="number"
-              inputProps={{ min: 1, max: 31 }}
-              error={Boolean(errors.billingDay)}
-              helperText={errors.billingDay?.message}
-              {...control.register('billingDay', { valueAsNumber: true })}
-            />
-            <TextField
-              label="Parcelas"
-              type="number"
-              inputProps={{ min: 1, max: 36 }}
-              error={Boolean(errors.installmentCount)}
-              helperText={errors.installmentCount?.message ?? 'A primeira parcela inclui adesão e dependentes.'}
-              {...control.register('installmentCount', { valueAsNumber: true })}
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogAberto(false)}>Cancelar</Button>
-          <Button type="submit" form="aderir-cartao" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Salvando...' : 'Aderir'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <CartaoVirtualDialog open={cartao != null} dados={cartao} onClose={() => setCartao(null)} />
+      <CartaoVirtualPainel open={cartao != null} dados={cartao} onClose={() => setCartao(null)} />
     </Stack>
   )
 }

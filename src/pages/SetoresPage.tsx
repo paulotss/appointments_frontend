@@ -3,11 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControlLabel,
   Paper,
   Stack,
@@ -15,6 +10,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SetoresTable } from '../components/SetoresTable'
@@ -33,6 +30,7 @@ export function SetoresPage() {
   const [savingEdit, setSavingEdit] = useState(false)
 
   function abrirEdicao(setor: Setor) {
+    if (savingEdit) return
     setEditando(setor)
     setNomeEdicao(setor.nome)
     setIsActiveEdicao(setor.isActive)
@@ -100,7 +98,7 @@ export function SetoresPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Setores
         </Typography>
@@ -114,29 +112,13 @@ export function SetoresPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando setores...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando setores..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && setores.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum setor encontrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && !error && setores.length > 0 ? (
-        <Paper sx={{ p: 0 }}>
-          <SetoresTable setores={setores} onEditar={abrirEdicao} onExcluir={excluir} />
-        </Paper>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="xs">
-        <DialogTitle>Editar setor</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar setor">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <TextField
               label="Nome"
@@ -155,14 +137,27 @@ export function SetoresPage() {
               label="Ativo"
             />
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button onClick={salvarEdicao} variant="contained" disabled={savingEdit || nomeInvalido}>
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      {!loading && !error && setores.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum setor encontrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && !error && setores.length > 0 ? (
+        <Paper sx={{ p: 0 }}>
+          <SetoresTable setores={setores} onEditar={abrirEdicao} onExcluir={excluir} />
+        </Paper>
+      ) : null}
+
     </Stack>
   )
 }

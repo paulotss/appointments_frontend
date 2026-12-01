@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Box, Button, CircularProgress, Stack, Tab, Tabs, Typography } from '@mui/material'
+import { Alert, Box, Button, Stack, Tab, Tabs, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PacienteArquivosSecao } from '../components/PacienteArquivosSecao'
@@ -101,7 +102,7 @@ export function EditarPacientePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Stack spacing={0.25}>
           <Typography variant="h5" fontWeight={700}>
             Paciente
@@ -127,10 +128,7 @@ export function EditarPacientePage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando paciente...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando paciente..." />
       ) : null}
 
       {!loading && paciente ? (

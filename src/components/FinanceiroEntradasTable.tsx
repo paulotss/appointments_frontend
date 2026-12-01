@@ -1,42 +1,30 @@
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import {
-  Alert,
   Box,
   Button,
   Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   Link,
-  MenuItem,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
 } from '@mui/material'
-import { useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
-import { receberParcelaCartao } from '../services/financial-entries.service'
-import type { FinancialEntry, FinancialEntryStatus, PaymentMethod } from '../types/financeiro'
+import type { FinancialEntry, FinancialEntryStatus } from '../types/financeiro'
 import {
   FINANCIAL_ENTRY_STATUS_LABELS,
   FINANCIAL_ENTRY_TYPE_LABELS,
-  PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,
   origemEntrada,
 } from '../types/financeiro'
-import { mensagemErroApi } from '../utils/apiError'
 import { formatarDataHoraISO, formatarDataISO } from '../utils/dataISO'
 import { formatarMoedaBRL } from '../utils/moedaBRL'
 
 interface FinanceiroEntradasTableProps {
   entradas: FinancialEntry[]
-  onChanged?: () => void
 }
 
 function corStatus(status: FinancialEntryStatus) {
@@ -50,29 +38,8 @@ function loteIdDaEntrada(item: FinancialEntry): number | null {
   return item.billingBatchId ?? item.billingBatch?.id ?? null
 }
 
-export function FinanceiroEntradasTable({ entradas, onChanged }: FinanceiroEntradasTableProps) {
-  const [recebendo, setRecebendo] = useState<FinancialEntry | null>(null)
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix')
-  const [salvando, setSalvando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
-
-  async function confirmarRecebimento() {
-    if (!recebendo) return
-    setSalvando(true)
-    setErro(null)
-    try {
-      await receberParcelaCartao(recebendo.id, { paymentMethod })
-      setRecebendo(null)
-      onChanged?.()
-    } catch (err) {
-      setErro(mensagemErroApi(err, 'Não foi possível receber a parcela.'))
-    } finally {
-      setSalvando(false)
-    }
-  }
-
+export function FinanceiroEntradasTable({ entradas }: FinanceiroEntradasTableProps) {
   return (
-    <>
     <TableContainer>
       <Table size="small">
         <TableHead>
@@ -142,11 +109,8 @@ export function FinanceiroEntradasTable({ entradas, onChanged }: FinanceiroEntra
                     {podeReceber ? (
                       <Button
                         size="small"
-                        onClick={() => {
-                          setErro(null)
-                          setPaymentMethod('pix')
-                          setRecebendo(item)
-                        }}
+                        component={RouterLink}
+                        to={`/financeiro/receber?parcelaId=${item.id}`}
                       >
                         Receber
                       </Button>
@@ -159,34 +123,5 @@ export function FinanceiroEntradasTable({ entradas, onChanged }: FinanceiroEntra
         </TableBody>
       </Table>
     </TableContainer>
-    <Dialog open={recebendo != null} onClose={() => setRecebendo(null)} fullWidth maxWidth="xs">
-      <DialogTitle>Receber parcela do cartão</DialogTitle>
-      <DialogContent>
-        <TextField
-          select
-          fullWidth
-          label="Forma de pagamento"
-          value={paymentMethod}
-          onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
-          sx={{ mt: 1 }}
-        >
-          {PAYMENT_METHODS.map((method) => (
-            <MenuItem key={method} value={method}>
-              {PAYMENT_METHOD_LABELS[method]}
-            </MenuItem>
-          ))}
-        </TextField>
-        {erro ? <Alert severity="error" sx={{ mt: 2 }}>{erro}</Alert> : null}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={() => setRecebendo(null)} disabled={salvando}>
-          Cancelar
-        </Button>
-        <Button variant="contained" onClick={() => void confirmarRecebimento()} disabled={salvando}>
-          {salvando ? 'Salvando...' : 'Confirmar'}
-        </Button>
-      </DialogActions>
-    </Dialog>
-    </>
   )
 }

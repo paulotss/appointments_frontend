@@ -7,11 +7,6 @@ import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   Menu,
   MenuItem,
@@ -26,6 +21,8 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from './PainelEmLinha'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { DocumentoClinicoEditor } from './DocumentoClinicoEditor'
 import {
@@ -280,10 +277,7 @@ export function PacienteArquivosSecao({ patient }: PacienteArquivosSecaoProps) {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando arquivos...</Typography>
-        </Stack>
+        <CarregamentoPagina mensagem="Carregando arquivos..." />
       ) : null}
 
       {!loading && visiveis.length === 0 ? (
@@ -350,9 +344,8 @@ export function PacienteArquivosSecao({ patient }: PacienteArquivosSecaoProps) {
         </Table>
       ) : null}
 
-      <Dialog open={uploadAberto} onClose={() => !saving && setUploadAberto(false)} fullWidth maxWidth="xs">
-        <DialogTitle>Enviar arquivo</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={uploadAberto} onClose={() => !saving && setUploadAberto(false)} titulo="Enviar arquivo">
+        <Stack spacing={1.5}>
           <Stack spacing={2} sx={{ pt: 1 }}>
             {error ? <Alert severity="error">{error}</Alert> : null}
             <TextField
@@ -376,16 +369,16 @@ export function PacienteArquivosSecao({ patient }: PacienteArquivosSecaoProps) {
               />
             </Button>
           </Stack>
-        </DialogContent>
-        <DialogActions>
+        </Stack>
+        <AcoesPainel>
           <Button onClick={() => setUploadAberto(false)} disabled={saving}>
             Cancelar
           </Button>
           <Button variant="contained" onClick={() => void enviar()} disabled={saving}>
             {saving ? 'Enviando...' : 'Enviar'}
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
     </Stack>
   )
 }

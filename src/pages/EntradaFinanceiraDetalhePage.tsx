@@ -2,7 +2,6 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import {
   Alert,
   Chip,
-  CircularProgress,
   Link,
   Paper,
   Stack,
@@ -15,8 +14,9 @@ import {
   Typography,
   Button,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
-import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { buscarEntradaFinanceira } from '../services/financial-entries.service'
 import type { FinancialEntry, FinancialEntryStatus } from '../types/financeiro'
 import {
@@ -55,6 +55,7 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
 
 export function EntradaFinanceiraDetalhePage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const { id: idParam } = useParams<{ id: string }>()
   const id = idParam != null && idParam !== '' ? Number.parseInt(idParam, 10) : Number.NaN
 
@@ -99,7 +100,7 @@ export function EntradaFinanceiraDetalhePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Entrada
         </Typography>
@@ -112,13 +113,11 @@ export function EntradaFinanceiraDetalhePage() {
         </Button>
       </Stack>
 
+      {state?.pagamentoRegistrado && <Alert severity="success">Pagamento registrado.</Alert>}
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando entrada...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando entrada..." />
       ) : null}
 
       {!loading && entrada ? (
@@ -166,6 +165,11 @@ export function EntradaFinanceiraDetalhePage() {
               rotulo="Pagamento"
               valor={entrada.paymentMethod ? PAYMENT_METHOD_LABELS[entrada.paymentMethod] : '—'}
             />
+            {entrada.creditInstallmentCount != null && (
+              <Linha rotulo="Parcelas no crédito" valor={String(entrada.creditInstallmentCount)} />
+            )}
+            {entrada.receivingAccount && <Linha rotulo="Conta de destino" valor={entrada.receivingAccount} />}
+            {entrada.paymentReference && <Linha rotulo="Referência do pagamento" valor={entrada.paymentReference} />}
             <Linha
               rotulo="Pago em"
               valor={entrada.paidAt ? formatarDataHoraISO(entrada.paidAt) : '—'}
@@ -176,6 +180,11 @@ export function EntradaFinanceiraDetalhePage() {
             />
             <Linha rotulo="Registrada em" valor={formatarDataHoraISO(entrada.createdAt)} />
             <Linha rotulo="Observações" valor={entrada.notes?.trim() ? entrada.notes : '—'} />
+            {entrada.type === 'benefit_subscription' && entrada.status === 'pending' && (
+              <Button component={RouterLink} to={`/financeiro/receber?parcelaId=${entrada.id}`} sx={{ alignSelf: 'start' }}>
+                Receber parcela
+              </Button>
+            )}
 
             {entrada.items.length > 0 ? (
               <Stack spacing={1}>

@@ -1,9 +1,7 @@
-import AssessmentIcon from '@mui/icons-material/Assessment'
 import FactCheckIcon from '@mui/icons-material/FactCheck'
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import CreditCardIcon from '@mui/icons-material/CreditCard'
-import ChatIcon from '@mui/icons-material/Chat'
 import DescriptionIcon from '@mui/icons-material/Description'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices'
@@ -12,12 +10,13 @@ import PermPhoneMsgIcon from '@mui/icons-material/PermPhoneMsg'
 import SettingsIcon from '@mui/icons-material/Settings'
 import type { ReactNode } from 'react'
 import {
+  ADMIN_ROLES,
   CLINICAL_STAFF_ROLES,
   STAFF_ROLES,
   type UserRole,
 } from '../routes/access'
 
-export type MenuLink = { kind: 'link'; label: string; to: string; roles?: readonly UserRole[] }
+export type MenuLink = { kind: 'link'; label: string; to: string; roles?: readonly UserRole[]; relatedPaths?: readonly string[] }
 export type MenuDivider = { kind: 'divider'; label: string }
 export type MenuSubmenu = {
   kind: 'submenu'
@@ -44,6 +43,22 @@ const allMenuItems: MenuItem[] = [
     label: 'Agenda clínica',
     to: '/clinical-appointments',
     icon: <CalendarMonthIcon />,
+  },
+  {
+    kind: 'link',
+    id: 'pacientes',
+    label: 'Pacientes',
+    to: '/pacientes',
+    icon: <PersonIcon />,
+    roles: CLINICAL_STAFF_ROLES,
+  },
+  {
+    kind: 'link',
+    id: 'profissionais',
+    label: 'Profissionais',
+    to: '/profissionais',
+    icon: <MedicalServicesIcon />,
+    roles: CLINICAL_STAFF_ROLES,
   },
   {
     kind: 'submenu',
@@ -82,22 +97,6 @@ const allMenuItems: MenuItem[] = [
     ],
   },
   {
-    kind: 'link',
-    id: 'pacientes',
-    label: 'Pacientes',
-    to: '/pacientes',
-    icon: <PersonIcon />,
-    roles: CLINICAL_STAFF_ROLES,
-  },
-  {
-    kind: 'link',
-    id: 'profissionais',
-    label: 'Profissionais',
-    to: '/profissionais',
-    icon: <MedicalServicesIcon />,
-    roles: CLINICAL_STAFF_ROLES,
-  },
-  {
     kind: 'submenu',
     id: 'cartao',
     label: 'Cartão',
@@ -112,7 +111,8 @@ const allMenuItems: MenuItem[] = [
     icon: <AttachMoneyIcon />,
     roles: STAFF_ROLES,
     items: [
-      { kind: 'link', label: 'Entradas', to: '/financeiro/entradas' },
+      { kind: 'link', label: 'Relatórios', to: '/financeiro/relatorios', roles: ADMIN_ROLES },
+      { kind: 'link', label: 'Entradas', to: '/financeiro/entradas', relatedPaths: ['/financeiro/receber'] },
       { kind: 'link', label: 'Saídas', to: '/financeiro/saidas' },
       { kind: 'link', label: 'Pagamentos', to: '/financeiro/pagamentos' },
     ],
@@ -127,31 +127,6 @@ const allMenuItems: MenuItem[] = [
       { kind: 'link', label: 'Produtos', to: '/estoque/produtos', roles: CLINICAL_STAFF_ROLES },
       { kind: 'link', label: 'Entradas', to: '/estoque/lotes', roles: STAFF_ROLES },
       { kind: 'link', label: 'Saídas', to: '/estoque/saidas', roles: CLINICAL_STAFF_ROLES },
-    ],
-  },
-  {
-    kind: 'link',
-    id: 'higia',
-    label: 'Higia',
-    to: '/higia',
-    icon: <ChatIcon />,
-    roles: STAFF_ROLES,
-  },
-  {
-    kind: 'submenu',
-    id: 'relatorios',
-    label: 'Relatórios',
-    icon: <AssessmentIcon />,
-    roles: STAFF_ROLES,
-    items: [
-      { kind: 'link', label: 'Horários', to: '/relatorios/horarios' },
-      { kind: 'link', label: 'Atendimentos', to: '/relatorios/atendimentos' },
-      { kind: 'link', label: 'Taxa de conversão', to: '/relatorios/taxa-conversao' },
-      {
-        kind: 'link',
-        label: 'Especialidades atendidas',
-        to: '/relatorios/especialidades-atendidas',
-      },
     ],
   },
   {
@@ -222,24 +197,20 @@ export function getMenuItems(role: UserRole | null): MenuItem[] {
   return visiveis
 }
 
-export function isLinkActive(pathname: string, to: string): boolean {
-  return pathname === to || pathname.startsWith(`${to}/`)
-}
-
-export function getFirstSubmenuLink(item: MenuSubmenu): MenuLink | null {
-  return item.items.find((subitem): subitem is MenuLink => subitem.kind === 'link') ?? null
+export function isLinkActive(pathname: string, { to, relatedPaths = [] }: Pick<MenuLink, 'to' | 'relatedPaths'>): boolean {
+  return [to, ...relatedPaths].some((path) => pathname === path || pathname.startsWith(`${path}/`))
 }
 
 export function getSubmenuIdForPath(pathname: string, menuItems: MenuItem[]): string | null {
   for (const item of menuItems) {
     if (item.kind === 'link') {
-      if (isLinkActive(pathname, item.to)) {
+      if (isLinkActive(pathname, item)) {
         return item.id
       }
       continue
     }
     const hasMatch = item.items.some(
-      (subitem) => subitem.kind === 'link' && isLinkActive(pathname, subitem.to),
+      (subitem) => subitem.kind === 'link' && isLinkActive(pathname, subitem),
     )
     if (hasMatch) {
       return item.id

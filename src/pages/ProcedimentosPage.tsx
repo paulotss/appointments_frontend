@@ -4,16 +4,13 @@ import {
   Autocomplete,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ProcedimentoForm } from '../components/ProcedimentoForm'
@@ -119,7 +116,7 @@ export function ProcedimentosPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Procedimentos
         </Typography>
@@ -133,13 +130,41 @@ export function ProcedimentosPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando procedimentos...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando procedimentos..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
+
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar procedimento">
+        <Stack spacing={1.5}>
+          {editando ? (
+            <Box sx={{ mt: 1 }}>
+              <ProcedimentoForm
+                key={editando.id}
+                defaultValues={{
+                  specialtyId: editando.specialtyId,
+                  name: editando.name,
+                  value: parseValorDecimal(editando.value),
+                  tissGuideType: editando.tissGuideType,
+                  healthPlanPrices: editando.healthPlanPrices.map((item) => ({
+                    healthPlanId: item.healthPlanId,
+                    tissCode: item.tissCode,
+                    value: parseValorDecimal(item.value),
+                  })),
+                }}
+                especialidades={especialidades}
+                planos={planos}
+                loading={savingEdit}
+                submitLabel="Salvar"
+                onSubmit={(values) => void salvarEdicao(values)}
+              />
+            </Box>
+          ) : null}
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       {!loading ? (
         <Autocomplete
@@ -165,43 +190,12 @@ export function ProcedimentosPage() {
         <Paper sx={{ p: 0 }}>
           <ProcedimentosTable
             procedimentos={procedimentosFiltrados}
-            onEditar={setEditando}
+            onEditar={(item) => { if (!savingEdit) setEditando(item) }}
             onExcluir={(item) => void excluir(item)}
           />
         </Paper>
       ) : null}
 
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar procedimento</DialogTitle>
-        <DialogContent>
-          {editando ? (
-            <Box sx={{ mt: 1 }}>
-              <ProcedimentoForm
-                key={editando.id}
-                defaultValues={{
-                  specialtyId: editando.specialtyId,
-                  name: editando.name,
-                  value: parseValorDecimal(editando.value),
-                  tissGuideType: editando.tissGuideType,
-                  healthPlanPrices: editando.healthPlanPrices.map((item) => ({
-                    healthPlanId: item.healthPlanId,
-                    tissCode: item.tissCode,
-                    value: parseValorDecimal(item.value),
-                  })),
-                }}
-                especialidades={especialidades}
-                planos={planos}
-                loading={savingEdit}
-                submitLabel="Salvar"
-                onSubmit={(values) => void salvarEdicao(values)}
-              />
-            </Box>
-          ) : null}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
-        </DialogActions>
-      </Dialog>
     </Stack>
   )
 }

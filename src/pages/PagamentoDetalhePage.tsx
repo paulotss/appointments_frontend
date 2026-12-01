@@ -4,7 +4,6 @@ import {
   Alert,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -15,6 +14,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -115,6 +115,7 @@ export function PagamentoDetalhePage() {
       description: '',
       amount: undefined,
       dueDate: '',
+      competenceDate: '',
       invoiceNumber: '',
       notes: '',
     },
@@ -166,6 +167,7 @@ export function PagamentoDetalhePage() {
         description: item.description,
         amount: item.amount,
         dueDate: item.dueDate,
+        competenceDate: item.competenceDate ?? '',
         invoiceNumber: item.invoiceNumber ?? '',
         notes: item.notes ?? '',
       })
@@ -231,6 +233,7 @@ export function PagamentoDetalhePage() {
         description: values.description.trim(),
         amount: values.amount,
         dueDate: values.dueDate,
+        competenceDate: values.competenceDate || null,
         invoiceNumber: invoiceNumber ?? '',
         notes: notes ?? '',
       })
@@ -291,7 +294,7 @@ export function PagamentoDetalhePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           {editando ? 'Editar pagamento' : 'Pagamento'}
         </Typography>
@@ -309,10 +312,7 @@ export function PagamentoDetalhePage() {
       {success ? <Alert severity="success">{success}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando pagamento...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando pagamento..." />
       ) : null}
 
       {!loading && pagamento && editando ? (
@@ -361,6 +361,9 @@ export function PagamentoDetalhePage() {
             </Typography>
             <Typography>
               <strong>Valor:</strong> {formatarMoedaBRL(pagamento.amount)}
+            </Typography>
+            <Typography>
+              <strong>Competência:</strong> {pagamento.competenceDate ? formatarDataISO(pagamento.competenceDate) : 'Não informada'}
             </Typography>
             <Typography>
               <strong>Vencimento:</strong> {formatarDataISO(pagamento.dueDate)}

@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PacienteForm } from '../components/PacienteForm'
@@ -63,7 +64,7 @@ export function NovoPacientePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo paciente
         </Typography>
@@ -75,12 +76,9 @@ export function NovoPacientePage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando dados...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando dados..." />
       ) : (
-        <Stack sx={{ maxWidth: 720 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
           <PacienteForm
             defaultValues={{
               name: '',
@@ -95,7 +93,7 @@ export function NovoPacientePage() {
             submitLabel="Cadastrar paciente"
             onSubmit={(values) => void onSubmit(values)}
           />
-        </Stack>
+        </Paper>
       )}
     </Stack>
   )

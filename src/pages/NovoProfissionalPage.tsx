@@ -5,7 +5,6 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import {
   Alert,
   Button,
-  CircularProgress,
   FormControlLabel,
   IconButton,
   MenuItem,
@@ -14,6 +13,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -135,7 +135,7 @@ export function NovoProfissionalPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo profissional
         </Typography>
@@ -151,10 +151,7 @@ export function NovoProfissionalPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingEspecialidades ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando especialidades...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando especialidades..." />
       ) : null}
 
       {!loadingEspecialidades && especialidades.length === 0 ? (
@@ -164,7 +161,7 @@ export function NovoProfissionalPage() {
       ) : null}
 
       {!loadingEspecialidades && especialidades.length > 0 ? (
-        <Stack component="form" spacing={2} sx={{ maxWidth: 640 }} onSubmit={handleSubmit(onSubmit)}>
+        <Stack component="form" spacing={2} onSubmit={handleSubmit(onSubmit)}>
           <TextField
             label="Nome"
             error={Boolean(errors.name)}
@@ -203,7 +200,7 @@ export function NovoProfissionalPage() {
                       onChange={(event) => specialtyField.onChange(Number(event.target.value))}
                       error={Boolean(itemError?.specialtyId)}
                       helperText={itemError?.specialtyId?.message ?? ' '}
-                      sx={{ flex: 1, minWidth: 220 }}
+                      sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                     >
                       <MenuItem value="" disabled>
                         Selecione uma especialidade

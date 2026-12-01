@@ -1,3 +1,4 @@
+import { Link as RouterLink } from 'react-router-dom'
 import AddIcon from '@mui/icons-material/Add'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
@@ -7,7 +8,6 @@ import {
   Alert,
   Button,
   Chip,
-  CircularProgress,
   Stack,
   Table,
   TableBody,
@@ -16,8 +16,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from './CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
-import { AtribuirPacoteDialog } from './AtribuirPacoteDialog'
 import {
   cancelarPacoteDoPaciente,
   listarPacotesDoPaciente,
@@ -42,7 +42,6 @@ export function PacientePacotesSecao({ patientId }: PacientePacotesSecaoProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [dialogAberto, setDialogAberto] = useState(false)
 
   const carregar = useCallback(async () => {
     setLoading(true)
@@ -86,7 +85,8 @@ export function PacientePacotesSecao({ patientId }: PacientePacotesSecaoProps) {
           size="small"
           variant="outlined"
           startIcon={<AddIcon />}
-          onClick={() => setDialogAberto(true)}
+          component={RouterLink}
+          to={`/financeiro/receber?pacienteId=${patientId}&origem=pacote`}
         >
           Atribuir pacote
         </Button>
@@ -94,10 +94,7 @@ export function PacientePacotesSecao({ patientId }: PacientePacotesSecaoProps) {
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
       {loading ? (
-        <Stack direction="row" alignItems="center" gap={1}>
-          <CircularProgress size={16} />
-          <Typography variant="body2">Carregando pacotes...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="tabela" mensagem="Carregando pacotes..." />
       ) : null}
       {!loading && pacotes.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
@@ -174,15 +171,6 @@ export function PacientePacotesSecao({ patientId }: PacientePacotesSecaoProps) {
             </Accordion>
           ))
         : null}
-      <AtribuirPacoteDialog
-        open={dialogAberto}
-        patientId={patientId}
-        onClose={() => setDialogAberto(false)}
-        onAssigned={() => {
-          setSuccess('Pacote atribuído e pago.')
-          void carregar()
-        }}
-      />
     </Stack>
   )
 }

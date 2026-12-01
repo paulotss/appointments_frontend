@@ -4,10 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   MenuItem,
   Paper,
   Stack,
@@ -20,6 +16,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { criarCampanha, listarCampanhas } from '../services/confirmacao.service'
@@ -113,7 +111,56 @@ export function ConfirmacaoCampanhasPage() {
         dispensam a revalidação de cada destinatário.
       </Alert>
       {error ? <Alert severity="error">{error}</Alert> : null}
-      {loading ? <Typography>Carregando campanhas.</Typography> : null}
+      {loading ? <CarregamentoPagina mensagem="Carregando campanhas." /> : null}
+      <PainelEmLinha open={aberto} onClose={() => setAberto(false)} titulo="Abrir campanha">
+        <Stack spacing={1.5}>
+          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
+            {erroModal ? <Alert severity="error">{erroModal}</Alert> : null}
+            <TextField
+              label="Data"
+              type="date"
+              value={data}
+              onChange={(event) => setData(event.target.value)}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <TextField select label="Origem dos agendamentos" value={origem} onChange={(event) => setOrigem(event.target.value as CampaignSourceKey)}>
+              <MenuItem value="SAUDEVIANET">Saúde Vianet</MenuItem>
+              <MenuItem value="HIGIA">Higia</MenuItem>
+            </TextField>
+            <Typography variant="body2" color="text.secondary">
+              {origem === 'SAUDEVIANET'
+                ? 'A agenda é consultada automaticamente. Adultos com celular válido no cadastro ficam aptos sem verificação manual. Revogações e demais bloqueios são preservados. Esta abertura não envia mensagem.'
+                : 'A origem Higia ainda não consulta a agenda. Informe a referência opaca do agendamento, se já houver uma pendência.'}
+            </Typography>
+            {origem === 'HIGIA' ? (
+              <>
+                <TextField label="Referência do agendamento" value={agendamento} onChange={(event) => setAgendamento(event.target.value)} />
+                <TextField label="Referência do paciente" value={paciente} onChange={(event) => setPaciente(event.target.value)} />
+                <TextField label="Referência do destinatário" value={destinatario} onChange={(event) => setDestinatario(event.target.value)} />
+                <TextField
+                  label="Referência do número informado"
+                  value={telefone}
+                  onChange={(event) => setTelefone(event.target.value)}
+                  helperText="Não cole o telefone. Use a referência opaca. Informar não comprova titularidade."
+                />
+                <TextField select label="Situação na revisão" value={estado} onChange={(event) => setEstado(event.target.value as CampaignRecipientState)}>
+                  {Object.entries(RECIPIENT_STATE_LABELS).map(([value, label]) => (
+                    <MenuItem key={value} value={value}>{label}</MenuItem>
+                  ))}
+                </TextField>
+                <TextField label="Código da pendência" value={pendencia} onChange={(event) => setPendencia(event.target.value)} />
+              </>
+            ) : null}
+          </Stack>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={() => setAberto(false)}>Cancelar</Button>
+          <Button variant="contained" disabled={salvando || data === ''} onClick={() => void salvar()}>
+            Abrir
+          </Button>
+        </AcoesPainel>
+      </PainelEmLinha>
+
       {!loading && campanhas.length === 0 ? (
         <Paper sx={{ p: 3 }}>
           <Typography color="text.secondary">Nenhuma campanha aberta.</Typography>
@@ -164,55 +211,6 @@ export function ConfirmacaoCampanhasPage() {
         </TableContainer>
       ) : null}
 
-      <Dialog open={aberto} onClose={() => setAberto(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Abrir campanha</DialogTitle>
-        <DialogContent>
-          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
-            {erroModal ? <Alert severity="error">{erroModal}</Alert> : null}
-            <TextField
-              label="Data"
-              type="date"
-              value={data}
-              onChange={(event) => setData(event.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField select label="Origem dos agendamentos" value={origem} onChange={(event) => setOrigem(event.target.value as CampaignSourceKey)}>
-              <MenuItem value="SAUDEVIANET">Saúde Vianet</MenuItem>
-              <MenuItem value="HIGIA">Higia</MenuItem>
-            </TextField>
-            <Typography variant="body2" color="text.secondary">
-              {origem === 'SAUDEVIANET'
-                ? 'A agenda é consultada automaticamente. Adultos com celular válido no cadastro ficam aptos sem verificação manual. Revogações e demais bloqueios são preservados. Esta abertura não envia mensagem.'
-                : 'A origem Higia ainda não consulta a agenda. Informe a referência opaca do agendamento, se já houver uma pendência.'}
-            </Typography>
-            {origem === 'HIGIA' ? (
-              <>
-                <TextField label="Referência do agendamento" value={agendamento} onChange={(event) => setAgendamento(event.target.value)} />
-                <TextField label="Referência do paciente" value={paciente} onChange={(event) => setPaciente(event.target.value)} />
-                <TextField label="Referência do destinatário" value={destinatario} onChange={(event) => setDestinatario(event.target.value)} />
-                <TextField
-                  label="Referência do número informado"
-                  value={telefone}
-                  onChange={(event) => setTelefone(event.target.value)}
-                  helperText="Não cole o telefone. Use a referência opaca. Informar não comprova titularidade."
-                />
-                <TextField select label="Situação na revisão" value={estado} onChange={(event) => setEstado(event.target.value as CampaignRecipientState)}>
-                  {Object.entries(RECIPIENT_STATE_LABELS).map(([value, label]) => (
-                    <MenuItem key={value} value={value}>{label}</MenuItem>
-                  ))}
-                </TextField>
-                <TextField label="Código da pendência" value={pendencia} onChange={(event) => setPendencia(event.target.value)} />
-              </>
-            ) : null}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAberto(false)}>Cancelar</Button>
-          <Button variant="contained" disabled={salvando || data === ''} onClick={() => void salvar()}>
-            Abrir
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Stack>
   )
 }

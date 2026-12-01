@@ -4,7 +4,6 @@ import {
   Autocomplete,
   Box,
   Button,
-  CircularProgress,
   MenuItem,
   Paper,
   Stack,
@@ -12,6 +11,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PagamentosTable } from '../components/PagamentosTable'
@@ -120,7 +120,7 @@ export function FinanceiroPagamentosPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Pagamentos
         </Typography>
@@ -193,10 +193,7 @@ export function FinanceiroPagamentosPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando pagamentos...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando pagamentos..." />
       ) : null}
 
       {!loading && !error ? (

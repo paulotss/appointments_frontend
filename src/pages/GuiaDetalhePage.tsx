@@ -9,7 +9,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -32,6 +31,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { CampoData } from '../components/CampoData'
@@ -640,6 +641,7 @@ export function GuiaDetalhePage() {
   }
 
   function abrirEdicao(item: ClinicalAppointment) {
+    if (savingEdit) return
     setEditando(item)
     setEditDate(isoParaYmdSaoPaulo(item.scheduledAt))
     setEditTime(isoParaHmSaoPaulo(item.scheduledAt))
@@ -835,7 +837,7 @@ export function GuiaDetalhePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Guia {identificador}
         </Typography>
@@ -849,10 +851,7 @@ export function GuiaDetalhePage() {
       {success ? <Alert severity="success">{success}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando guia...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando guia..." />
       ) : null}
 
       {!loading && guia ? (
@@ -1093,9 +1092,8 @@ export function GuiaDetalhePage() {
         </>
       ) : null}
 
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar agendamento</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar agendamento">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             {editError ? <Alert severity="error">{editError}</Alert> : null}
             {mensagemFinished && editStatus === 'finished' ? (
@@ -1165,8 +1163,8 @@ export function GuiaDetalhePage() {
               Excluir
             </Button>
           </Stack>
-        </DialogContent>
-        <DialogActions>
+        </Stack>
+        <AcoesPainel>
           <Button onClick={fecharEdicao} disabled={savingEdit}>
             Cancelar
           </Button>
@@ -1181,8 +1179,8 @@ export function GuiaDetalhePage() {
           >
             {savingEdit ? 'Salvando...' : 'Salvar'}
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       <ConfirmacaoForaDasRegrasDialog
         open={avisosRegras.length > 0}
@@ -1197,9 +1195,8 @@ export function GuiaDetalhePage() {
       />
 
       {/* ── Dialog editar guia ─────────────────────────────────────── */}
-      <Dialog open={Boolean(editandoGuia)} onClose={fecharEditarGuia} fullWidth maxWidth="md">
-        <DialogTitle>Editar guia</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editandoGuia)} onClose={fecharEditarGuia} titulo="Editar guia">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             {editGuiaError ? <Alert severity="error">{editGuiaError}</Alert> : null}
             <PacienteBuscaAutocomplete
@@ -1521,8 +1518,8 @@ export function GuiaDetalhePage() {
               ))}
             </Stack>
           </Stack>
-        </DialogContent>
-        <DialogActions>
+        </Stack>
+        <AcoesPainel>
           <Button onClick={fecharEditarGuia} disabled={savingEditGuia}>Cancelar</Button>
           <Button
             variant="contained"
@@ -1531,8 +1528,8 @@ export function GuiaDetalhePage() {
           >
             {savingEditGuia ? 'Salvando...' : 'Salvar'}
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       {/* ── Dialog faturar guia ─────────────────────────────────────── */}
       <Dialog
@@ -1572,10 +1569,7 @@ export function GuiaDetalhePage() {
               </RadioGroup>
             </FormControl>
             {loadingLotes ? (
-              <Stack direction="row" alignItems="center" gap={1.5}>
-                <CircularProgress size={20} />
-                <Typography>Carregando lotes abertos...</Typography>
-              </Stack>
+              <CarregamentoPagina mensagem="Carregando lotes abertos..." />
             ) : null}
             {!loadingLotes && lotesAbertos.length === 0 ? (
               <Typography variant="body2" color="text.secondary">

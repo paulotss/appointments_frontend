@@ -1,5 +1,4 @@
 import type {
-  CreatePatientPackageRequest,
   PatientPackage,
   PatientPackageItem,
   PatientPackageStatus,
@@ -83,13 +82,6 @@ export async function listarPacotesDoPaciente(
     },
   })
   return response.data.map(mapBackendPatientPackage)
-}
-
-export async function atribuirPacoteAoPaciente(
-  payload: CreatePatientPackageRequest,
-): Promise<PatientPackage> {
-  const response = await apiClient.post<BackendPatientPackage>('/patient-packages', payload)
-  return mapBackendPatientPackage(response.data)
 }
 
 export async function cancelarPacoteDoPaciente(id: number): Promise<PatientPackage> {

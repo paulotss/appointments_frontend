@@ -1,15 +1,12 @@
 import {
   Alert,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
 import { useRef, useState } from 'react'
 import { informarContato, listarVerificacoes, verificarContato } from '../services/confirmacao.service'
 import {
@@ -50,7 +47,7 @@ export interface ContextoContato {
   horariosRelacionados?: number
 }
 
-export function VerificarContatoDialog({
+export function VerificarContatoPainel({
   contexto,
   onClose,
   onSaved,
@@ -173,9 +170,8 @@ export function VerificarContatoDialog({
   const ocupado = salvando || atualizando
   const editando = ocupado || concluido || incerto
   return (
-    <Dialog open onClose={ocupado ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Verificar contato</DialogTitle>
-      <DialogContent>
+    <PainelEmLinha open onClose={ocupado ? undefined : onClose} titulo="Verificar contato">
+      <Stack spacing={1.5}>
         <Stack spacing={1.5} sx={{ mt: 0.5 }}>
           {error ? <Alert severity="error">{error}</Alert> : null}
           {!numeroDisponivel ? <Alert severity="warning">Falta a referência necessária para salvar a verificação. Atualize os dados do agendamento; a máscara não será usada para reconstruir o número.</Alert> : null}
@@ -264,14 +260,14 @@ export function VerificarContatoDialog({
           ) : null}
           <Alert severity="info">O sistema revalida a identidade e eventuais revogações antes de qualquer envio. Registrar este procedimento não dispara mensagens.</Alert>
         </Stack>
-      </DialogContent>
-      <DialogActions>
+      </Stack>
+      <AcoesPainel>
         <Button onClick={onClose} disabled={ocupado}>Fechar</Button>
         {onRefresh && !concluido && !incerto ? <Button disabled={ocupado} onClick={() => void atualizarOrigem()}>Atualizar dados do agendamento</Button> : null}
         <Button variant="contained" disabled={ocupado} onClick={() => void (concluido ? atualizarCampanha() : incerto ? conferirRegistro() : salvar())}>
           {ocupado ? 'Processando...' : concluido ? 'Atualizar campanha' : incerto ? 'Conferir registro' : 'Salvar'}
         </Button>
-      </DialogActions>
-    </Dialog>
+      </AcoesPainel>
+    </PainelEmLinha>
   )
 }

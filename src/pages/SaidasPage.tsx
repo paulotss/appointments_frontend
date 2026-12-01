@@ -5,12 +5,12 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SaidasTable } from '../components/SaidasTable'
@@ -186,7 +186,7 @@ export function SaidasPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Saidas
         </Typography>
@@ -210,10 +210,7 @@ export function SaidasPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando saidas...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando saidas..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 

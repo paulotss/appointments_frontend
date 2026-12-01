@@ -15,6 +15,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
 import { atualizarChamada, buscarChamadaPorId } from '../services/calls.service'
@@ -198,10 +199,7 @@ export function ChamadaDetalhePage() {
       </Stack>
 
       {loading ? (
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <CircularProgress size={20} />
-          <Typography>Carregando...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando..." />
       ) : null}
 
       {error ? <Alert severity="error">{error}</Alert> : null}

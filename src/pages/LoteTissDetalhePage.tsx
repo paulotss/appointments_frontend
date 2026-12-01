@@ -23,6 +23,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CampoData } from '../components/CampoData'
@@ -301,7 +303,7 @@ export function LoteTissDetalhePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Lote {lote?.batchNumber ?? ''}
         </Typography>
@@ -318,10 +320,7 @@ export function LoteTissDetalhePage() {
       {success ? <Alert severity="success">{success}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando lote...</Typography>
-        </Paper>
+        <CarregamentoPagina tipo="detalhe" mensagem="Carregando lote..." />
       ) : null}
 
       {!loading && lote ? (
@@ -501,14 +500,12 @@ export function LoteTissDetalhePage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog
+      <PainelEmLinha
         open={adicionarAberto}
         onClose={() => !savingGuias && setAdicionarAberto(false)}
-        fullWidth
-        maxWidth="md"
+        titulo="Adicionar guias"
       >
-        <DialogTitle>Adicionar guias</DialogTitle>
-        <DialogContent>
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             {adicionarError ? <Alert severity="error">{adicionarError}</Alert> : null}
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
@@ -524,10 +521,7 @@ export function LoteTissDetalhePage() {
               />
             </Stack>
             {loadingGuias ? (
-              <Stack direction="row" alignItems="center" gap={1.5}>
-                <CircularProgress size={20} />
-                <Typography>Carregando guias elegíveis...</Typography>
-              </Stack>
+              <CarregamentoPagina mensagem="Carregando guias elegíveis..." />
             ) : null}
             {!loadingGuias && guiasElegiveis.length === 0 && !adicionarError ? (
               <Typography>Não há guias elegíveis deste plano para incluir no lote.</Typography>
@@ -570,8 +564,8 @@ export function LoteTissDetalhePage() {
               </Table>
             ) : null}
           </Stack>
-        </DialogContent>
-        <DialogActions>
+        </Stack>
+        <AcoesPainel>
           <Button onClick={() => setAdicionarAberto(false)} disabled={savingGuias}>
             Cancelar
           </Button>
@@ -582,8 +576,8 @@ export function LoteTissDetalhePage() {
           >
             {savingGuias ? 'Adicionando...' : 'Adicionar'}
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
 
       {lote ? (
         <ReceberLoteDialog

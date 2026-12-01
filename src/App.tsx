@@ -1,17 +1,14 @@
+import { RelatoriosFinanceirosPage } from './pages/RelatoriosFinanceirosPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { CategoriasPage } from './pages/CategoriasPage'
 import { ClinicaPage } from './pages/ClinicaPage'
 import { EspecialidadesPage } from './pages/EspecialidadesPage'
 import { EditarLotePage } from './pages/EditarLotePage'
-import { EspecialidadesAtendidasPage } from './pages/EspecialidadesAtendidasPage'
 import { FornecedoresPage } from './pages/FornecedoresPage'
 import { LocaisPage } from './pages/LocaisPage'
 import { LotesPage } from './pages/LotesPage'
 import { LoginPage } from './pages/LoginPage'
-import { AtendimentosPage } from './pages/AtendimentosPage'
-import { HorariosPage } from './pages/HorariosPage'
-import { TaxaConversaoPage } from './pages/TaxaConversaoPage'
 import { NovaCategoriaPage } from './pages/NovaCategoriaPage'
 import { NovaEspecialidadePage } from './pages/NovaEspecialidadePage'
 import { NovoLocalPage } from './pages/NovoLocalPage'
@@ -34,7 +31,6 @@ import { FinanceiroPagamentosPage } from './pages/FinanceiroPagamentosPage'
 import { FinanceiroSaidasPage } from './pages/FinanceiroSaidasPage'
 import { GuiaDetalhePage } from './pages/GuiaDetalhePage'
 import { GuiasPage } from './pages/GuiasPage'
-import { HigiaPage } from './pages/HigiaPage'
 import { LoteTissDetalhePage } from './pages/LoteTissDetalhePage'
 import { NovaEntradaFinanceiraPage } from './pages/NovaEntradaFinanceiraPage'
 import { NovaGuiaPage } from './pages/NovaGuiaPage'
@@ -97,11 +93,6 @@ function App() {
         <Route path="/chamadas/:callId" element={<RoleRoute roles={STAFF_ROLES}><ChamadaDetalhePage /></RoleRoute>} />
         <Route path="/mensagens" element={<RoleRoute roles={STAFF_ROLES}><MensagensPage /></RoleRoute>} />
         <Route path="/mensagens/:messageId" element={<RoleRoute roles={STAFF_ROLES}><MensagemDetalhePage /></RoleRoute>} />
-        <Route path="/higia" element={<RoleRoute roles={STAFF_ROLES}><HigiaPage /></RoleRoute>} />
-        <Route path="/relatorios/horarios" element={<RoleRoute roles={STAFF_ROLES}><HorariosPage /></RoleRoute>} />
-        <Route path="/relatorios/atendimentos" element={<RoleRoute roles={STAFF_ROLES}><AtendimentosPage /></RoleRoute>} />
-        <Route path="/relatorios/taxa-conversao" element={<RoleRoute roles={STAFF_ROLES}><TaxaConversaoPage /></RoleRoute>} />
-        <Route path="/relatorios/especialidades-atendidas" element={<RoleRoute roles={STAFF_ROLES}><EspecialidadesAtendidasPage /></RoleRoute>} />
         <Route
           path="/estoque/produtos"
           element={
@@ -455,6 +446,10 @@ function App() {
           }
         />
         <Route
+          path="/financeiro/relatorios"
+          element={<RoleRoute roles={ADMIN_ROLES}><RelatoriosFinanceirosPage /></RoleRoute>}
+        />
+        <Route
           path="/financeiro/entradas"
           element={
             <RoleRoute roles={STAFF_ROLES}>
@@ -463,12 +458,16 @@ function App() {
           }
         />
         <Route
-          path="/financeiro/entradas/nova"
+          path="/financeiro/receber"
           element={
             <RoleRoute roles={STAFF_ROLES}>
               <NovaEntradaFinanceiraPage />
             </RoleRoute>
           }
+        />
+        <Route
+          path="/financeiro/entradas/nova"
+          element={<RoleRoute roles={STAFF_ROLES}><NovaEntradaFinanceiraPage /></RoleRoute>}
         />
         <Route
           path="/financeiro/entradas/:id"

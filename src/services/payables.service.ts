@@ -46,6 +46,7 @@ interface BackendPayable {
   description: string
   amount: string | number
   dueDate: string
+  competenceDate?: string | null
   invoiceNumber: string | null
   notes: string | null
   status: Payable['status']
@@ -75,6 +76,7 @@ function mapPayable(item: BackendPayable): Payable {
     description: item.description,
     amount: mapMoney(item.amount),
     dueDate: isoDatePrefix(item.dueDate),
+    competenceDate: item.competenceDate ? isoDatePrefix(item.competenceDate) : null,
     invoiceNumber: item.invoiceNumber ?? null,
     notes: item.notes ?? null,
     status: item.status,

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -47,7 +48,7 @@ export function NovaEspecialidadePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Nova especialidade
         </Typography>
@@ -62,12 +63,7 @@ export function NovaEspecialidadePage() {
 
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack
-        component="form"
-        spacing={2}
-        sx={{ maxWidth: 520 }}
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Nome da especialidade"
           error={Boolean(errors.name)}
@@ -84,7 +80,7 @@ export function NovaEspecialidadePage() {
         <Button type="submit" variant="contained" disabled={loading}>
           {loading ? 'Salvando...' : 'Cadastrar especialidade'}
         </Button>
-      </Stack>
+      </FormularioPagina>
     </Stack>
   )
 }

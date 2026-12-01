@@ -1,18 +1,15 @@
 import {
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Stack,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from './PainelEmLinha'
 import type { Fornecedor, LoteEstoqueFornecedor } from '../types/estoque'
 import { formatarCnpj, formatarTelefone } from '../utils/fornecedorFormat'
 
 type FornecedorDetalhe = Fornecedor | LoteEstoqueFornecedor
 
-interface FornecedorDetalheDialogProps {
+interface FornecedorDetalhePainelProps {
   fornecedor: FornecedorDetalhe | null
   open: boolean
   onClose: () => void
@@ -29,15 +26,14 @@ function Campo({ label, valor }: { label: string; valor: string }) {
   )
 }
 
-export function FornecedorDetalheDialog({
+export function FornecedorDetalhePainel({
   fornecedor,
   open,
   onClose,
-}: FornecedorDetalheDialogProps) {
+}: FornecedorDetalhePainelProps) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Fornecedor</DialogTitle>
-      <DialogContent>
+    <PainelEmLinha open={open} onClose={onClose} titulo="Fornecedor">
+      <Stack spacing={1.5}>
         {fornecedor ? (
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <Campo label="Nome fantasia" valor={fornecedor.tradeName} />
@@ -48,10 +44,10 @@ export function FornecedorDetalheDialog({
             <Campo label="Website" valor={fornecedor.website?.trim() || '—'} />
           </Stack>
         ) : null}
-      </DialogContent>
-      <DialogActions>
+      </Stack>
+      <AcoesPainel>
         <Button onClick={onClose}>Fechar</Button>
-      </DialogActions>
-    </Dialog>
+      </AcoesPainel>
+    </PainelEmLinha>
   )
 }

@@ -1,5 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PacoteForm } from '../components/PacoteForm'
@@ -51,7 +52,7 @@ export function NovoPacotePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo pacote
         </Typography>
@@ -63,10 +64,7 @@ export function NovoPacotePage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingDados ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando procedimentos...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando procedimentos..." />
       ) : null}
 
       {!loadingDados && procedimentos.length === 0 ? (
@@ -74,7 +72,7 @@ export function NovoPacotePage() {
       ) : null}
 
       {!loadingDados && procedimentos.length > 0 ? (
-        <Stack sx={{ maxWidth: 720 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
           <PacoteForm
             defaultValues={{
               name: '',
@@ -87,7 +85,7 @@ export function NovoPacotePage() {
             submitLabel="Cadastrar pacote"
             onSubmit={(values) => void onSubmit(values)}
           />
-        </Stack>
+        </Paper>
       ) : null}
     </Stack>
   )

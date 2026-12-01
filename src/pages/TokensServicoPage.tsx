@@ -5,7 +5,6 @@ import {
   Button,
   Checkbox,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -23,6 +22,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import {
   criarTokenServico,
@@ -122,7 +122,7 @@ export function TokensServicoPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Box>
           <Typography variant="h5" fontWeight={700}>
             Tokens de serviço
@@ -140,10 +140,7 @@ export function TokensServicoPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando tokens...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando tokens..." />
       ) : null}
 
       {!loading && tokens.length === 0 ? (

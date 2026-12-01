@@ -133,7 +133,7 @@ export function PacoteForm({
                   isOptionEqualToValue={(option, selected) => option.id === selected.id}
                   value={procedimentos.find((item) => item.id === itemField.value) ?? null}
                   onChange={(_, selected) => itemField.onChange(selected?.id)}
-                  sx={{ flex: 1, minWidth: 220 }}
+                  sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}
                   renderInput={(params) => (
                     <TextField
                       {...params}

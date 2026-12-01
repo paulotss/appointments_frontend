@@ -2,12 +2,12 @@ import {
   Alert,
   Box,
   Chip,
-  CircularProgress,
   Paper,
   Stack,
   TablePagination,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { FinanceiroSaidasTable } from '../components/FinanceiroSaidasTable'
 import { CampoData } from '../components/CampoData'
@@ -70,7 +70,7 @@ export function FinanceiroSaidasPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Saídas
         </Typography>
@@ -102,10 +102,7 @@ export function FinanceiroSaidasPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando saídas...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando saídas..." />
       ) : null}
 
       {!loading && !error ? (

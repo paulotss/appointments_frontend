@@ -758,7 +758,7 @@ export function AgendamentoClinicoForm({
           <Button
             startIcon={<ReceiptLongIcon />}
             onClick={() =>
-              navigate(`/financeiro/entradas/nova?agendamentoId=${agendamentoAtual.id}`)
+              navigate(`/financeiro/receber?agendamentoId=${agendamentoAtual.id}`)
             }
             disabled={loading}
             sx={onExcluir ? undefined : { mr: 'auto' }}

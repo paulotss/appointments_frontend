@@ -2,7 +2,6 @@ import {
   Alert,
   Box,
   Chip,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -12,6 +11,7 @@ import {
   TablePagination,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { FinanceiroEntradasTable } from '../components/FinanceiroEntradasTable'
 import { CampoData } from '../components/CampoData'
@@ -88,7 +88,7 @@ export function FinanceiroEntradasPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Entradas
         </Typography>
@@ -155,10 +155,7 @@ export function FinanceiroEntradasPage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando entradas...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando entradas..." />
       ) : null}
 
       {!loading && !error ? (
@@ -182,7 +179,7 @@ export function FinanceiroEntradasPage() {
             </Paper>
           ) : (
             <Paper sx={{ p: 0 }}>
-              <FinanceiroEntradasTable entradas={entradas} onChanged={() => void carregar()} />
+              <FinanceiroEntradasTable entradas={entradas} />
               <TablePagination
                 component="div"
                 count={meta.total}

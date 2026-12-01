@@ -4,11 +4,12 @@ import {
   Alert,
   Autocomplete,
   Button,
-  CircularProgress,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -73,7 +74,7 @@ export function NovoProdutoConfigPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo produto
         </Typography>
@@ -89,17 +90,9 @@ export function NovoProdutoConfigPage() {
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       {loadingCategorias ? (
-        <Stack direction="row" alignItems="center" gap={1.5}>
-          <CircularProgress size={20} />
-          <Typography>Carregando categorias...</Typography>
-        </Stack>
+        <CarregamentoPagina tipo="formulario" mensagem="Carregando categorias..." />
       ) : (
-        <Stack
-          component="form"
-          spacing={2}
-          sx={{ maxWidth: 520 }}
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
           <TextField
             label="Nome do produto"
             error={Boolean(errors.name)}
@@ -158,7 +151,7 @@ export function NovoProdutoConfigPage() {
           <Button type="submit" variant="contained" disabled={loading || categorias.length === 0}>
             {loading ? 'Salvando...' : 'Cadastrar produto'}
           </Button>
-        </Stack>
+        </FormularioPagina>
       )}
     </Stack>
   )

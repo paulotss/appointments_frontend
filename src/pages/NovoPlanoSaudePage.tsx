@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { FormularioPagina } from '../components/FormularioPagina'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -56,7 +57,7 @@ export function NovoPlanoSaudePage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Novo plano de saude
         </Typography>
@@ -71,9 +72,10 @@ export function NovoPlanoSaudePage() {
 
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack component="form" spacing={2} sx={{ maxWidth: 540 }} onSubmit={handleSubmit(onSubmit)}>
+      <FormularioPagina onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Nome"
+          sx={{ gridColumn: '1 / -1' }}
           error={Boolean(errors.name)}
           helperText={errors.name?.message}
           {...register('name')}
@@ -123,7 +125,7 @@ export function NovoPlanoSaudePage() {
         <Button type="submit" variant="contained" disabled={loading}>
           {loading ? 'Salvando...' : 'Cadastrar plano'}
         </Button>
-      </Stack>
+      </FormularioPagina>
     </Stack>
   )
 }

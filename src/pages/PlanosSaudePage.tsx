@@ -3,17 +3,14 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   MenuItem,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+import { AcoesPainel, PainelEmLinha } from '../components/PainelEmLinha'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PlanosSaudeTable } from '../components/PlanosSaudeTable'
@@ -36,6 +33,7 @@ export function PlanosSaudePage() {
   const [savingEdit, setSavingEdit] = useState(false)
 
   function abrirEdicao(plano: HealthPlan) {
+    if (savingEdit) return
     setEditando(plano)
     setNomeEdicao(plano.name)
     setPrazoEdicao(String(plano.submissionDeadlineDays))
@@ -104,7 +102,7 @@ export function PlanosSaudePage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Planos de saude
         </Typography>
@@ -118,29 +116,13 @@ export function PlanosSaudePage() {
       </Box>
 
       {loading ? (
-        <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <CircularProgress size={20} />
-          <Typography>Carregando planos de saude...</Typography>
-        </Paper>
+        <CarregamentoPagina mensagem="Carregando planos de saude..." />
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {success ? <Alert severity="success">{success}</Alert> : null}
 
-      {!loading && !error && planos.length === 0 ? (
-        <Paper sx={{ p: 3 }}>
-          <Typography>Nenhum plano de saude encontrado.</Typography>
-        </Paper>
-      ) : null}
-
-      {!loading && !error && planos.length > 0 ? (
-        <Paper sx={{ p: 0 }}>
-          <PlanosSaudeTable planos={planos} onEditar={abrirEdicao} />
-        </Paper>
-      ) : null}
-
-      <Dialog open={Boolean(editando)} onClose={fecharEdicao} fullWidth maxWidth="sm">
-        <DialogTitle>Editar plano de saude</DialogTitle>
-        <DialogContent>
+      <PainelEmLinha open={Boolean(editando)} onClose={savingEdit ? undefined : fecharEdicao} titulo="Editar plano de saude">
+        <Stack spacing={1.5}>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <TextField
               label="Nome"
@@ -184,9 +166,9 @@ export function PlanosSaudePage() {
               ))}
             </TextField>
           </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        </Stack>
+        <AcoesPainel>
+          <Button onClick={fecharEdicao} disabled={savingEdit}>Cancelar</Button>
           <Button
             onClick={salvarEdicao}
             variant="contained"
@@ -194,8 +176,21 @@ export function PlanosSaudePage() {
           >
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
+        </AcoesPainel>
+      </PainelEmLinha>
+
+      {!loading && !error && planos.length === 0 ? (
+        <Paper sx={{ p: 3 }}>
+          <Typography>Nenhum plano de saude encontrado.</Typography>
+        </Paper>
+      ) : null}
+
+      {!loading && !error && planos.length > 0 ? (
+        <Paper sx={{ p: 0 }}>
+          <PlanosSaudeTable planos={planos} onEditar={abrirEdicao} />
+        </Paper>
+      ) : null}
+
     </Stack>
   )
 }

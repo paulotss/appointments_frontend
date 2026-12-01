@@ -110,6 +110,9 @@ export interface FinancialEntry {
   amount: number
   receivedAmount: number
   paymentMethod: PaymentMethod | null
+  paymentReference?: string | null
+  receivingAccount?: string | null
+  creditInstallmentCount?: number | null
   paidAt: string | null
   notes: string | null
   clinicalAppointmentId: number | null
@@ -131,13 +134,21 @@ export interface FinancialEntry {
   } | null
 }
 
-export interface CreatePrivateFinancialEntryRequest {
-  clinicalAppointmentId: number
+export interface PatientPaymentRequest {
+  paymentReference?: string
+  receivingAccount?: string
+  expectedAmount?: number
+  receiptRequestId?: string
+  creditInstallmentCount?: number
   paymentMethod: PaymentMethod
   paidAt?: string
   discountAmount?: number
   surchargeAmount?: number
   notes?: string
+}
+
+export interface CreatePrivateFinancialEntryRequest extends PatientPaymentRequest {
+  clinicalAppointmentId: number
 }
 
 export interface ListarFinancialEntriesParams {
@@ -212,6 +223,7 @@ export interface Payable {
   description: string
   amount: number
   dueDate: string
+  competenceDate?: string | null
   invoiceNumber: string | null
   notes: string | null
   status: PayableStatus
@@ -228,6 +240,7 @@ export interface CreatePayableRequest {
   description: string
   amount: number
   dueDate: string
+  competenceDate?: string | null
   invoiceNumber?: string
   notes?: string
 }

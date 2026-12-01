@@ -16,6 +16,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { CarregamentoPagina } from '../components/CarregamentoPagina'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatAtendenteExibicao } from '../utils/formatAtendente'
@@ -316,7 +317,7 @@ export function RegistrosPage() {
 
   return (
     <Stack spacing={2}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap">
         <Typography variant="h5" fontWeight={700}>
           Registros de atendimentos
         </Typography>
@@ -465,10 +466,7 @@ export function RegistrosPage() {
       </Box>
 
       {loading ? (
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <CircularProgress size={20} />
-          <Typography>Carregando registros...</Typography>
-        </Stack>
+        <CarregamentoPagina mensagem="Carregando registros..." />
       ) : null}
 
       {error ? <Alert severity="error">{error}</Alert> : null}

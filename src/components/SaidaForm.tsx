@@ -76,7 +76,7 @@ function formatarLabelLote(lote: LoteEstoque): string {
 }
 
 const PASSOS = ['Produto', 'Local', 'Lote', 'Quantidade'] as const
-const PASSO_CONTENT_SX = { width: '100%', maxWidth: 520 } as const
+const PASSO_CONTENT_SX = { width: '100%' } as const
 
 export function SaidaForm({
   register,
@@ -175,7 +175,7 @@ export function SaidaForm({
   }
 
   return (
-    <Stepper activeStep={activeStep} orientation="vertical" sx={{ maxWidth: 520, width: '100%' }}>
+    <Stepper activeStep={activeStep} orientation="vertical" sx={{ width: '100%' }}>
       <Step>
         <StepLabel>{PASSOS[0]}</StepLabel>
         <StepContent sx={PASSO_CONTENT_SX}>
