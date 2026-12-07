@@ -392,7 +392,7 @@ export function ImportarGuiaForm({
 
             {analise?.existingGuide ? (
               <Alert severity="warning">
-                Já existe uma guia com o número {analise.existingGuide.guideNumber}. Altere o número no último passo
+                Já existe uma guia com o número do prestador {analise.existingGuide.guideNumber}. Altere o número no último passo
                 ou cancele a importação.
               </Alert>
             ) : null}
@@ -696,16 +696,29 @@ export function ImportarGuiaForm({
         <StepContent sx={PASSO_CONTENT_SX}>
           <Stack spacing={2}>
             <TextField
-              label="Número da guia"
+              label="Número da guia do prestador"
               error={Boolean(errors.guideNumber)}
               helperText={
                 errors.guideNumber?.message ??
                 `Lido na guia: ${textoOuAusente(
-                  analise?.extracted.guide.providerGuideNumber ?? analise?.extracted.guide.operatorGuideNumber,
+                  analise?.extracted.guide.providerGuideNumber,
                 )}`
               }
               InputLabelProps={{ shrink: true }}
               {...register('guideNumber')}
+            />
+            <TextField
+              label="Número da guia da operadora"
+              inputProps={{ maxLength: 20 }}
+              error={Boolean(errors.operatorGuideNumber)}
+              helperText={
+                errors.operatorGuideNumber?.message ??
+                (analise?.extracted.guide.operatorGuideNumber
+                  ? `Lido na guia: ${analise.extracted.guide.operatorGuideNumber}`
+                  : 'Opcional')
+              }
+              InputLabelProps={{ shrink: true }}
+              {...register('operatorGuideNumber')}
             />
             <TextField
               label="Senha"

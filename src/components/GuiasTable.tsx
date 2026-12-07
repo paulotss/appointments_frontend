@@ -236,7 +236,7 @@ export function GuiasTable({
         <TableHead>
           <TableRow>
             <TableCell sx={{ width: 48, ...sxSomenteMd }} />
-            <TableCell sx={{ width: 130, whiteSpace: 'nowrap' }}>Guia</TableCell>
+            <TableCell sx={{ width: 130, whiteSpace: 'nowrap' }}>Nº do prestador</TableCell>
             <TableCell sx={{ width: '32%' }}>Paciente</TableCell>
             <TableCell sx={{ width: '20%', ...sxSomenteMd }}>Plano</TableCell>
             <TableCell sx={{ width: '24%', ...sxSomenteMd }}>Profissional</TableCell>

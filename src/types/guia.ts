@@ -66,6 +66,7 @@ export interface InsuranceGuide {
   patientId: number
   healthProfessionalId: number
   guideNumber: string | null
+  operatorGuideNumber: string | null
   authorizationPassword: string | null
   authorizationDate: string
   expirationDate: string
@@ -92,6 +93,7 @@ export interface CreateInsuranceGuideRequest {
   patientId: number
   healthProfessionalId: number
   guideNumber?: string
+  operatorGuideNumber?: string | null
   authorizationPassword?: string | null
   authorizationDate?: string
   expirationDate?: string
@@ -115,6 +117,7 @@ export interface UpdateInsuranceGuideRequest {
   patientId?: number
   healthProfessionalId?: number
   guideNumber?: string | null
+  operatorGuideNumber?: string | null
   authorizationPassword?: string | null
   authorizationDate?: string
   expirationDate?: string

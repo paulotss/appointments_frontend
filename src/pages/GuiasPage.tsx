@@ -127,6 +127,7 @@ export function GuiasPage() {
   const [healthPlanIdEdicao, setHealthPlanIdEdicao] = useState<number | ''>('')
   const [statusEdicao, setStatusEdicao] = useState<InsuranceGuideStatus>('pending')
   const [guideNumberEdicao, setGuideNumberEdicao] = useState('')
+  const [operatorGuideNumberEdicao, setOperatorGuideNumberEdicao] = useState('')
   const [senhaEdicao, setSenhaEdicao] = useState('')
   const [grauParticipacaoEdicao, setGrauParticipacaoEdicao] = useState<TissParticipationDegree>('12')
   const [executorCbosEdicao, setExecutorCbosEdicao] = useState('')
@@ -226,6 +227,7 @@ export function GuiasPage() {
     setHealthPlanIdEdicao(guia.healthPlanId)
     setStatusEdicao(guia.status)
     setGuideNumberEdicao(guia.guideNumber ?? '')
+    setOperatorGuideNumberEdicao(guia.operatorGuideNumber ?? '')
     setSenhaEdicao(guia.authorizationPassword ?? '')
     setGrauParticipacaoEdicao(guia.participationDegree ?? '12')
     setExecutorCbosEdicao(guia.executorCbosCode ?? '')
@@ -328,6 +330,7 @@ export function GuiasPage() {
         healthProfessionalId: healthProfessionalIdEdicao,
         status: statusEdicao,
         guideNumber: guideNumberEdicao.trim() ? guideNumberEdicao.trim() : null,
+        operatorGuideNumber: operatorGuideNumberEdicao.trim() || null,
         authorizationPassword: senhaEdicao.trim() ? senhaEdicao.trim() : null,
         participationDegree: grauParticipacaoEdicao,
         ...payloadTissGuia({
@@ -788,7 +791,7 @@ export function GuiasPage() {
               ))}
             </TextField>
             <TextField
-              label="Número da guia"
+              label="Número da guia do prestador"
               value={guideNumberEdicao}
               onChange={(event) => {
                 setGuideNumberEdicao(event.target.value)
@@ -796,6 +799,13 @@ export function GuiasPage() {
               }}
               error={Boolean(guideNumberEdicaoError)}
               helperText={guideNumberEdicaoError ?? 'Obrigatório no XML TISS'}
+            />
+            <TextField
+              label="Número da guia da operadora"
+              value={operatorGuideNumberEdicao}
+              onChange={(event) => setOperatorGuideNumberEdicao(event.target.value)}
+              inputProps={{ maxLength: 20 }}
+              helperText="Opcional"
             />
             <TextField
               label="Senha"

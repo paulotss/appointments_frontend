@@ -26,7 +26,8 @@ export const guiaSchema = z.object({
   guideNumber: z
     .string()
     .trim()
-    .min(1, 'Informe o número da guia'),
+    .min(1, 'Informe o número da guia do prestador'),
+  operatorGuideNumber: z.string().trim().max(20, 'Use até 20 caracteres para o número da operadora').optional(),
   authorizationPassword: z.string().trim().max(20, 'A senha deve ter no máximo 20 caracteres').optional(),
   participationDegree: z.enum(TISS_PARTICIPATION_DEGREE_CODES),
   authorizationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data de autorização'),

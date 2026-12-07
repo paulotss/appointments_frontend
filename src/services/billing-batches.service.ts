@@ -28,6 +28,7 @@ interface BackendGuideProcedure {
 interface BackendGuide {
   id: number
   guideNumber?: string | null
+  operatorGuideNumber?: string | null
   patient?: BackendRef
   healthProfessional?: BackendRef
   expirationDate?: string
@@ -80,6 +81,7 @@ function mapGuide(item: BackendBatchGuide): BillingBatchGuide {
       ? {
           id: item.insuranceGuide.id,
           guideNumber: item.insuranceGuide.guideNumber ?? null,
+          operatorGuideNumber: item.insuranceGuide.operatorGuideNumber ?? null,
           patient: item.insuranceGuide.patient,
           healthProfessional: item.insuranceGuide.healthProfessional,
           expirationDate: item.insuranceGuide.expirationDate

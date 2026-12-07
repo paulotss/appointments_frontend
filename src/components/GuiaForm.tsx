@@ -340,7 +340,7 @@ export function GuiaForm({
         control={control}
         render={({ field }) => (
           <TextField
-            label="Número da guia"
+            label="Número da guia do prestador"
             value={field.value ?? ''}
             onChange={(event) => {
               field.onChange(event)
@@ -352,6 +352,22 @@ export function GuiaForm({
             inputRef={field.ref}
             error={Boolean(errors.guideNumber)}
             helperText={errors.guideNumber?.message ?? 'Obrigatório no XML TISS'}
+          />
+        )}
+      />
+      <Controller
+        name="operatorGuideNumber"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            label="Número da guia da operadora"
+            value={field.value ?? ''}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
+            inputProps={{ maxLength: 20 }}
+            error={Boolean(errors.operatorGuideNumber)}
+            helperText={errors.operatorGuideNumber?.message ?? 'Opcional'}
           />
         )}
       />

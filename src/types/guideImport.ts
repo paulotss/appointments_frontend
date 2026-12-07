@@ -116,6 +116,7 @@ export interface CommitGuideImportRequest {
         cardExpirationDate?: string
       }
   guideNumber?: string
+  operatorGuideNumber?: string | null
   authorizationPassword?: string | null
   participationDegree?: TissParticipationDegree
   authorizationDate?: string

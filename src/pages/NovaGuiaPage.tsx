@@ -52,6 +52,7 @@ export function NovaGuiaPage() {
         expirationDate: values.expirationDate,
         status: values.status,
         guideNumber: values.guideNumber,
+        operatorGuideNumber: values.operatorGuideNumber || null,
         ...(values.authorizationPassword?.trim()
           ? { authorizationPassword: values.authorizationPassword.trim() }
           : {}),
@@ -121,6 +122,7 @@ export function NovaGuiaPage() {
               healthProfessionalId: undefined,
               status: 'pending',
               guideNumber: '',
+              operatorGuideNumber: '',
               authorizationPassword: '',
               participationDegree: '12',
               authorizationDate: hojeLocalISO(),

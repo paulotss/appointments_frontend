@@ -72,6 +72,7 @@ interface BackendInsuranceGuide {
   patientId: number
   healthProfessionalId: number
   guideNumber?: string | null
+  operatorGuideNumber?: string | null
   authorizationDate?: string
   authorizationPassword?: string | null
   expirationDate: string
@@ -133,6 +134,7 @@ export function mapBackendGuide(item: BackendInsuranceGuide): InsuranceGuide {
     patientId: item.patientId,
     healthProfessionalId: item.healthProfessionalId,
     guideNumber: item.guideNumber ?? null,
+    operatorGuideNumber: item.operatorGuideNumber ?? null,
     authorizationPassword: item.authorizationPassword ?? null,
     authorizationDate: isoDatePrefix(item.authorizationDate),
     expirationDate: isoDatePrefix(item.expirationDate),

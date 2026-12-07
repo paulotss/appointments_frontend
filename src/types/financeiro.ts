@@ -284,6 +284,7 @@ export interface BillingBatchGuide {
   insuranceGuide?: {
     id: number
     guideNumber?: string | null
+    operatorGuideNumber?: string | null
     patient?: FinanceiroRef
     healthProfessional?: FinanceiroRef
     expirationDate?: string

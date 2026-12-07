@@ -180,6 +180,7 @@ export function GuiaDetalhePage() {
   const [healthPlanIdEdicao, setHealthPlanIdEdicao] = useState<number | ''>('')
   const [statusEdicaoGuia, setStatusEdicaoGuia] = useState<InsuranceGuideStatus>('pending')
   const [guideNumberEdicao, setGuideNumberEdicao] = useState('')
+  const [operatorGuideNumberEdicao, setOperatorGuideNumberEdicao] = useState('')
   const [senhaEdicao, setSenhaEdicao] = useState('')
   const [grauParticipacaoEdicao, setGrauParticipacaoEdicao] = useState<TissParticipationDegree>('12')
   const [executorCbosEdicao, setExecutorCbosEdicao] = useState('')
@@ -401,6 +402,7 @@ export function GuiaDetalhePage() {
     setHealthPlanIdEdicao(g.healthPlanId)
     setStatusEdicaoGuia(g.status)
     setGuideNumberEdicao(g.guideNumber ?? '')
+    setOperatorGuideNumberEdicao(g.operatorGuideNumber ?? '')
     setSenhaEdicao(g.authorizationPassword ?? '')
     setGrauParticipacaoEdicao(g.participationDegree ?? '12')
     setExecutorCbosEdicao(g.executorCbosCode ?? '')
@@ -500,6 +502,7 @@ export function GuiaDetalhePage() {
         healthProfessionalId: healthProfessionalIdEdicao as number,
         status: statusEdicaoGuia,
         guideNumber: guideNumberEdicao.trim() ? guideNumberEdicao.trim() : null,
+        operatorGuideNumber: operatorGuideNumberEdicao.trim() || null,
         authorizationPassword: senhaEdicao.trim() ? senhaEdicao.trim() : null,
         participationDegree: grauParticipacaoEdicao,
         ...payloadTissGuia({
@@ -899,7 +902,10 @@ export function GuiaDetalhePage() {
                 </Stack>
               </Stack>
               <Typography>
-                <strong>Guia:</strong> {guia.guideNumber?.trim() || `#${guia.id}`}
+                <strong>Número da guia do prestador:</strong> {guia.guideNumber?.trim() || '—'}
+              </Typography>
+              <Typography variant="body2">
+                <strong>Número da guia da operadora:</strong> {guia.operatorGuideNumber?.trim() || '—'}
               </Typography>
               <Typography>
                 <strong>Paciente:</strong> {guia.patient?.name ?? '—'}
@@ -1251,7 +1257,7 @@ export function GuiaDetalhePage() {
               ))}
             </TextField>
             <TextField
-              label="Número da guia"
+              label="Número da guia do prestador"
               value={guideNumberEdicao}
               onChange={(event) => {
                 setGuideNumberEdicao(event.target.value)
@@ -1259,6 +1265,13 @@ export function GuiaDetalhePage() {
               }}
               error={Boolean(guideNumberEdicaoError)}
               helperText={guideNumberEdicaoError ?? 'Obrigatório no XML TISS'}
+            />
+            <TextField
+              label="Número da guia da operadora"
+              value={operatorGuideNumberEdicao}
+              onChange={(event) => setOperatorGuideNumberEdicao(event.target.value)}
+              inputProps={{ maxLength: 20 }}
+              helperText="Opcional"
             />
             <TextField
               label="Senha"

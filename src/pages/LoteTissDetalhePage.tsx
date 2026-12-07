@@ -378,7 +378,8 @@ export function LoteTissDetalhePage() {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Guia</TableCell>
+                  <TableCell>Nº do prestador</TableCell>
+                  <TableCell>Nº da operadora</TableCell>
                   <TableCell>Tipo</TableCell>
                   <TableCell>Paciente</TableCell>
                   <TableCell>Profissional</TableCell>
@@ -392,7 +393,7 @@ export function LoteTissDetalhePage() {
               <TableBody>
                 {lote.guides.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={lote.status === 'open' ? 9 : 8}>
+                    <TableCell colSpan={lote.status === 'open' ? 10 : 9}>
                       Nenhuma guia neste lote.
                     </TableCell>
                   </TableRow>
@@ -403,6 +404,7 @@ export function LoteTissDetalhePage() {
                     return (
                       <TableRow key={item.id} hover>
                         <TableCell>{rotuloGuia}</TableCell>
+                        <TableCell>{item.insuranceGuide?.operatorGuideNumber?.trim() || '—'}</TableCell>
                         <TableCell>
                           {item.insuranceGuide?.tissGuideType
                             ? TISS_GUIDE_TYPE_LABELS[item.insuranceGuide.tissGuideType]
