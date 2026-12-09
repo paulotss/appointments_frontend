@@ -95,15 +95,19 @@ export function mensagensSemSaldo(guias: InsuranceGuide[]): string[] {
     )
 }
 
-export function podeFinalizarPlano(agendamento: ClinicalAppointment): boolean {
-  const guias = guiasDoAgendamento(agendamento)
-  if (guias.length === 0) return true
-  if (agendamento.status === 'finished') return true
-  return linhasProcedimentosDasGuias(guias).every((item) => saldoGuiaProcedimento(item) > 0)
+export function motivoBloqueioFinalizadoGuias(guias: InsuranceGuide[]): string | null {
+  const guiaSemAutorizacao = guias.find((guia) => guia.status !== 'authorized')
+  if (guiaSemAutorizacao) {
+    return `A guia #${guiaSemAutorizacao.id} precisa estar autorizada para finalizar o agendamento.`
+  }
+  return mensagensSemSaldo(guias)[0] ?? null
 }
 
 export function motivoBloqueioFinalizado(agendamento: ClinicalAppointment): string | null {
-  if (podeFinalizarPlano(agendamento)) return null
-  const msgs = mensagensSemSaldo(guiasDoAgendamento(agendamento))
-  return msgs[0] ?? 'Há procedimento sem quantidade disponível na guia.'
+  if (agendamento.status === 'finished') return null
+  return motivoBloqueioFinalizadoGuias(guiasDoAgendamento(agendamento))
+}
+
+export function podeFinalizarPlano(agendamento: ClinicalAppointment): boolean {
+  return motivoBloqueioFinalizado(agendamento) === null
 }

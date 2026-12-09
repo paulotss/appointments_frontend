@@ -39,7 +39,7 @@ import {
   type ClinicalAppointment,
 } from '../types/agendamentoClinico'
 import type { InsuranceGuide } from '../types/guia'
-import { rotuloGuia, saldoGuiaProcedimento } from '../types/guia'
+import { rotuloGuia } from '../types/guia'
 import type { Patient } from '../types/paciente'
 import type { PatientPackage, PatientPackageItem } from '../types/pacote'
 import type { BenefitSubscription } from '../types/cartao'
@@ -52,6 +52,7 @@ import {
   guiaTemSaldoLivreParaAgendamento,
   linhasProcedimentosDasGuias,
   mensagemSaldoReservadoEmAgendamentos,
+  motivoBloqueioFinalizadoGuias,
   reservasPorGuiaAPartirDeIds,
 } from '../utils/saldoGuia'
 
@@ -159,26 +160,11 @@ export function AgendamentoClinicoForm({
     [guiasComSaldoReservado],
   )
 
-  const procedimentosSemSaldo = useMemo(() => {
-    if (guiasSelecionadas.length === 0) return []
-    return linhasProcedimentosDasGuias(guiasSelecionadas).filter(
-      (item) => saldoGuiaProcedimento(item) <= 0,
-    )
-  }, [guiasSelecionadas])
-
-  const finishedDesabilitado =
-    insuranceGuideIds.length > 0 &&
-    !(agendamentoAtual?.status === 'finished' && status === 'finished') &&
-    procedimentosSemSaldo.length > 0
-
+  const mensagemFinished = agendamentoAtual?.status === 'finished'
+    ? null
+    : motivoBloqueioFinalizadoGuias(guiasSelecionadas)
+  const finishedDesabilitado = mensagemFinished !== null
   const guiaSomenteLeitura = status === 'finished' && insuranceGuideIds.length > 0
-
-  const mensagemFinished =
-    procedimentosSemSaldo.length > 0
-      ? `Procedimento ${
-          procedimentosSemSaldo[0]?.procedure?.name ?? procedimentosSemSaldo[0]?.procedureId
-        } sem quantidade disponível na guia #${procedimentosSemSaldo[0]?.guia.id}`
-      : null
 
   const opcoesGuias = useMemo(() => {
     const porId = new Map<number, InsuranceGuide>()

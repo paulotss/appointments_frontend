@@ -59,6 +59,13 @@ export const guiaSchema = z.object({
     }),
 }).superRefine((values, ctx) => {
   if (!values.registrarSessoes) return
+  if (values.status !== 'authorized') {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'A guia precisa estar autorizada para registrar sessões finalizadas',
+      path: ['status'],
+    })
+  }
   const hoje = hojeLocalISO()
   values.procedures.forEach((item, index) => {
     const dates = item.sessionDates ?? []
